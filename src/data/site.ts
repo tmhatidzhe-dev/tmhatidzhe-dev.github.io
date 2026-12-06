@@ -73,11 +73,19 @@ export type ShelfItem = {
   topics: string[];
   status: 'reading' | 'tbr' | 'read';
   favourite?: boolean;
-  note?: string;
+  note?: string; // why you picked it up / why it stuck
+  notes?: string[]; // your notes: one line per idea that stuck with you
+  rating?: number; // 1 to 5 stars. Only rate once you've finished it.
+  cover?: string; // cover image URL, e.g. olCover(12345)
   link?: string;
 };
+
+// Real book covers from Open Library (openlibrary.org). Find a book there, and use its cover ID.
+export const olCover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-L.jpg`;
+export const olWork = (key: string) => `https://openlibrary.org/works/${key}`;
+
 export const shelf: ShelfItem[] = [
-  { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading' },
+  { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading', cover: olCover(15092439), link: olWork('OL42453624W') },
   { type: 'paper', title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', author: 'Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, Margaret Mitchell', year: '2021', topics: ['ai'], status: 'reading', link: 'https://dl.acm.org/doi/10.1145/3442188.3445922' },
   { type: 'paper', title: 'Attention Is All You Need', author: 'Ashish Vaswani et al.', year: '2017', topics: ['ai'], status: 'reading', link: 'https://arxiv.org/abs/1706.03762' },
 ];
@@ -109,11 +117,11 @@ export const workbench = {
 // Photos: drop image files into public/odds/film/
 // and list them below, e.g. { src: '/odds/film/roll1-03.jpg', caption: 'Sofia, spring', film: 'Kodak Portra 400' }
 export const odds = {
-  // Non-technical reading. status: 'reading' | 'read' | 'tbr'
+  // Non-technical reading. status: 'reading' | 'read' | 'tbr'. Same extras as the bookshelf: notes, rating (1-5), cover, link.
   books: [
-    { title: 'Letters to Milena', author: 'Franz Kafka', status: 'reading' },
-    { title: 'On the Shortness of Life', author: 'Seneca', status: 'reading' },
-  ] as { title: string; author: string; status: 'reading' | 'read' | 'tbr'; note?: string }[],
+    { title: 'Letters to Milena', author: 'Franz Kafka', status: 'reading', cover: olCover(15271406), link: olWork('OL26751518W') },
+    { title: 'On the Shortness of Life', author: 'Seneca', status: 'reading', cover: olCover(9199824), link: olWork('OL20557860W') },
+  ] as { title: string; author: string; status: 'reading' | 'read' | 'tbr'; note?: string; notes?: string[]; rating?: number; cover?: string; link?: string }[],
   film: {
     intro: 'I shoot on film.',
     photos: [] as { src: string; caption?: string; film?: string; camera?: string }[],

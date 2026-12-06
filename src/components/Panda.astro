@@ -46,7 +46,7 @@
   .panda-peek { position: fixed; right: 40px; bottom: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; transform: translateY(110%); transition: transform .6s cubic-bezier(.2, 1.4, .4, 1); cursor: pointer; }
   .panda-peek.up { transform: translateY(18%); }
   .panda-svg { width: 130px; height: auto; display: block; filter: drop-shadow(0 -6px 18px #0006); }
-  .panda-peek .bubble { background: var(--accent); color: var(--paper); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 14px; margin-bottom: 6px; white-space: nowrap; position: relative; }
+  .panda-peek .bubble { background: var(--accent); color: var(--ink); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 14px; margin-bottom: 6px; white-space: nowrap; position: relative; }
   .panda-peek .bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
   .panda-peek.up .panda-svg { animation: wiggle 1.2s ease-in-out .6s 2; }
   @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }

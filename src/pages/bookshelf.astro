@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Stars from '../components/Stars.astro';
 import { shelf, shelfTopics as topics, type ShelfItem } from '../data/site';
 
 const typeName = { book: 'Book', article: 'Article', paper: 'Research paper' } as const;
@@ -103,9 +104,12 @@ const intro = {
                 <i></i><i></i><i></i><i></i><i class="short"></i>
               </div>
             ) : (
-              <div class={`cover ${f.type}`} style={`--c:${f.color}`} aria-hidden="true">
-                {f.type === 'article' && <span class="mast">{f.author}</span>}
-                <span>{f.title}</span>
+              <div class="cover-wrap">
+                <div class={`cover ${f.type}`} style={`--c:${f.color}`} aria-hidden="true">
+                  {f.type === 'article' && <span class="mast">{f.author}</span>}
+                  <span>{f.title}</span>
+                </div>
+                {f.cover && <img class="cover-img" src={f.cover} alt={`Cover of ${f.title}`} loading="lazy" onerror="this.remove()" />}
               </div>
             )}
             <div class="info">
@@ -116,13 +120,20 @@ const intro = {
               </p>
               <h3>{f.title}</h3>
               <p class="by">{f.author}</p>
+              <Stars rating={f.rating} status={f.status} />
               {f.note && (
                 <p class="why">
                   <span>{f.status === 'read' ? 'Why it stuck with me' : f.status === 'reading' ? 'Why I picked it up' : 'Why it is on my list'}</span>
                   {f.note}
                 </p>
               )}
-              {f.link && <a href={f.link} class="read">Read it →</a>}
+              {f.notes && f.notes.length > 0 && (
+                <div class="my-notes">
+                  <span>My notes</span>
+                  <ul>{f.notes.map((n) => <li>{n}</li>)}</ul>
+                </div>
+              )}
+              {f.link && <a href={f.link} class="read" target="_blank" rel="noopener">{f.type === 'book' ? 'Find the book →' : 'Read it →'}</a>}
             </div>
             <button class="close" aria-label="Put it back">Put it back ×</button>
           </article>
@@ -162,6 +173,7 @@ const intro = {
         </div>
         <div class="side">
           <span>{s.author} · {s.year}</span>
+          <Stars rating={s.rating} small />
           <span class={`chip ${s.status === 'reading' ? 'on' : ''}`}>{statusName[s.status]}</span>
         </div>
       </li>
@@ -221,7 +233,7 @@ const intro = {
   /* shelves */
   .row { padding: 0 12px; margin-top: 18px; }
   .stand { display: flex; align-items: flex-end; gap: 4px; min-height: 270px; padding: 30px 16px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-  .plank { height: 16px; background: linear-gradient(#2c312d, #1a1e1b); border-top: 2px solid var(--accent); border-radius: 2px; box-shadow: 0 18px 30px -12px #000; }
+  .plank { height: 16px; background: linear-gradient(#dcc9a6, #b99f74); border-top: 2px solid var(--accent); border-radius: 2px; box-shadow: 0 14px 24px -14px #0004; }
 
   .stand.empty { min-height: 70px; align-items: center; justify-content: center; }
   .soon-tag { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; }
@@ -238,8 +250,8 @@ const intro = {
   .spine::before, .spine::after { content: ''; position: absolute; left: 6px; right: 6px; height: 2px; background: #0003; }
   .spine::before { top: 8px; } .spine::after { bottom: 34px; }
   .spine:hover { transform: translateY(-10px); }
-  .spine.out { transform: translateY(-24px); box-shadow: 0 0 0 2px var(--accent), inset -6px 0 10px -6px #0006; }
-  .spine:focus-visible, .bundle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .spine.out { transform: translateY(-24px); box-shadow: 0 0 0 2px var(--accent-text), inset -6px 0 10px -6px #0006; }
+  .spine:focus-visible, .bundle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
   .t, .a { writing-mode: vertical-rl; transform: rotate(180deg); }
   .t { font-weight: 600; font-size: 14px; line-height: 1.1; max-height: 72%; overflow: hidden; }
   .a { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
@@ -269,7 +281,7 @@ const intro = {
     content: ''; position: absolute; left: 14px; right: -5px; bottom: 25%; height: 2px; background: #f3efe4; box-shadow: 0 1px 0 #b8b09c;
   }
   .bundle:hover { transform: translateX(calc(var(--shift) + 10px)) rotate(var(--tilt)); }
-  .bundle.out { transform: translateX(calc(var(--shift) + 26px)) rotate(0deg); box-shadow: 0 0 0 2px var(--accent); z-index: 2; }
+  .bundle.out { transform: translateX(calc(var(--shift) + 26px)) rotate(0deg); box-shadow: 0 0 0 2px var(--accent-text); z-index: 2; }
   .clip { position: absolute; left: 18px; top: -5px; width: 22px; height: calc(100% + 8px); background: var(--c); border-radius: 2px; z-index: 1; box-shadow: inset 0 -2px 0 #0004; }
   .clip::after { content: ''; position: absolute; left: 4px; right: 4px; top: -7px; height: 8px; border: 2px solid #9aa09a; border-bottom: 0; border-radius: 4px 4px 0 0; }
   .paper-label {
@@ -284,12 +296,18 @@ const intro = {
   .pulled { margin-top: 22px; padding: 28px; position: relative; }
   .pulled article { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: start; }
   .pulled article[hidden], .pulled[hidden] { display: none; }
-  .cover { aspect-ratio: 2 / 3; background: var(--c); border-radius: 3px 8px 8px 3px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 8px 0 10px -6px #0006, 0 20px 30px -16px #000; color: #111; font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .cover { aspect-ratio: 2 / 3; background: var(--c); border-radius: 3px 8px 8px 3px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 8px 0 10px -6px #0006, 0 20px 30px -16px #0005; color: #111; font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .info :global(.stars) { display: flex; margin-bottom: 16px; }
+  .cover-wrap { position: relative; }
+  .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: 0 20px 30px -16px #0006; }
+  .my-notes { margin-top: 18px; }
+  .my-notes span { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); }
+  .my-notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
   .cover.article { border-radius: 2px; justify-content: space-between; }
   .mast { font-family: var(--serif); font-weight: 400; font-size: 22px; border-bottom: 2px solid #1115; padding-bottom: 4px; }
   .cover.page {
     background: #f7f4ea; border-radius: 1px; justify-content: flex-start; align-items: center; text-align: center; gap: 6px; padding: 16px 14px;
-    box-shadow: 4px 4px 0 -1px #e3ddcc, 8px 8px 0 -2px #d2cab5, 0 20px 30px -16px #000;
+    box-shadow: 4px 4px 0 -1px #e3ddcc, 8px 8px 0 -2px #d2cab5, 0 20px 30px -16px #0005;
   }
   .page strong { font-family: var(--serif); font-weight: 400; font-size: 15px; line-height: 1.15; }
   .page em { font-size: 9px; color: #555; font-style: normal; }
@@ -300,8 +318,8 @@ const intro = {
   h3 { font-size: 32px; letter-spacing: -0.02em; margin: 12px 0 2px; font-weight: 600; }
   .by { color: var(--muted); margin: 0 0 18px; }
   .why { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.3; max-width: 46ch; }
-  .why span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 6px; }
-  .read { display: inline-block; margin-top: 18px; color: var(--accent); text-decoration: none; font-weight: 500; }
+  .why span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); margin-bottom: 6px; }
+  .read { display: inline-block; margin-top: 18px; color: var(--accent-text); text-decoration: none; font-weight: 500; }
   .close { position: absolute; top: 16px; right: 16px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
   .close:hover { color: var(--ink); }
 
@@ -313,7 +331,7 @@ const intro = {
   .list .k { justify-self: start; }
   .lt { margin: 0; font-weight: 600; }
   .lt a { text-decoration: none; }
-  .lt a:hover { color: var(--accent); }
+  .lt a:hover { color: var(--accent-text); }
   .star { color: var(--changed); font-size: 13px; }
   .ln { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
   .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 14px; color: var(--muted); }

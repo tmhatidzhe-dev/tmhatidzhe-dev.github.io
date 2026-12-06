@@ -24,7 +24,7 @@ const list = slugs ? slugs.map((s) => projects.find((p) => p.slug === s)).filter
 <style>
   .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; }
-  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card:hover { border-color: var(--accent-text); transform: translateY(-2px); }
   .card[hidden] { display: none; }
   header { display: flex; align-items: center; gap: 10px; }
   h3 { font-size: 21px; margin: 0; font-weight: 600; letter-spacing: -0.01em; flex: 1; }

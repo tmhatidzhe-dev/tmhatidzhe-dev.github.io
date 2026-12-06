@@ -1,0 +1,21 @@
+---
+// 1–5 star rating. Books still being read show "rating when I finish" instead.
+interface Props { rating?: number; status?: string; small?: boolean }
+const { rating, status, small = false } = Astro.props;
+const r = rating ? Math.max(1, Math.min(5, Math.round(rating))) : 0;
+---
+{r > 0 ? (
+  <span class={`stars ${small ? 'small' : ''}`} role="img" aria-label={`${r} out of 5 stars`}>
+    {[1, 2, 3, 4, 5].map((n) => <i class={n <= r ? 'on' : ''}>★</i>)}
+  </span>
+) : status === 'reading' && !small ? (
+  <span class="stars pending">rating when I finish</span>
+) : null}
+
+<style>
+  .stars { display: inline-flex; gap: 2px; font-size: 20px; line-height: 1; }
+  .stars i { font-style: normal; color: var(--line); }
+  .stars i.on { color: var(--star); }
+  .stars.small { font-size: 13px; }
+  .stars.pending { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+</style>
