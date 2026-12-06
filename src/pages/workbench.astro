@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import { workbench } from '../data/site';
+
+const statusKind: Record<string, string> = { idea: 'planned', 'on the bench': 'changed', working: 'added', shelved: 'deprecated' };
+const logKind: Record<string, string> = { 'it worked': 'added', 'it broke': 'breaking', learned: 'fixed' };
+const current = workbench.builds.filter((b) => b.status === 'idea' || b.status === 'on the bench');
+const past = workbench.builds.filter((b) => b.status === 'working' || b.status === 'shelved');
+const done = workbench.path.filter((p) => p.state === 'done').length;
+---
+<Base title="Workbench">
+  <section class="page-top">
+    <p class="kicker">Workbench · hardware</p>
+    <h1 class="title">Things I'm building <span class="dim">with my hands</span></h1>
+    <p class="sub">I'm learning electronics by building small things. Here's what's on my desk, how far I've got, and what went wrong along the way.</p>
+  </section>
+
+  <h2 class="section-h">On the bench now</h2>
+  <div class="builds">
+    {current.map((b) => (
+      <article class="build panel">
+        <div class="photo">
+          {b.photo ? <img src={b.photo} alt={b.title} loading="lazy" /> : <span>photo coming soon</span>}
+        </div>
+        <div class="body">
+          <header>
+            <h3>{b.title}</h3>
+            <span class={`k k-${statusKind[b.status]}`}>{b.status}</span>
+          </header>
+          <p class="what">{b.what}</p>
+          <div class="progress" aria-label={`${b.stepsDone} of ${b.steps} steps done`}>
+            <span class="leds">
+              {Array.from({ length: b.steps }, (_, i) => <i class={i < b.stepsDone ? 'on' : ''}></i>)}
+            </span>
+            <span class="count">{b.stepsDone} of {b.steps} steps</span>
+          </div>
+          {b.next && <p class="nextstep"><span>Next step</span>{b.next}</p>}
+          <p class="parts"><span>Parts</span>{b.parts.map((p) => <em>{p}</em>)}</p>
+          <p class="started">started {b.started}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 class="section-h">Learning path · {done} of {workbench.path.length} done</h2>
+  <ol class="path panel">
+    {workbench.path.map((p) => (
+      <li class={p.state}>
+        <span class="pad" aria-hidden="true"></span>
+        <span class="name">{p.name}</span>
+        <span class="state">{p.state === 'learning' ? 'learning now' : p.state}</span>
+      </li>
+    ))}
+  </ol>
+
+  <h2 class="section-h">Build log</h2>
+  <ol class="log">
+    {workbench.log.map((l) => (
+      <li>
+        <time>{l.date}</time>
+        <span class={`k k-${logKind[l.kind]}`}>{l.kind}</span>
+        <div>
+          <p class="lt">{l.text}</p>
+          <p class="lb">{l.build}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  {past.length > 0 && (
+    <>
+      <h2 class="section-h">Finished & paused</h2>
+      <ul class="past">
+        {past.map((b) => (
+          <li>
+            <span class={`k k-${statusKind[b.status]}`}>{b.status === 'working' ? 'finished' : 'paused'}</span>
+            <div><p class="lt">{b.title}</p><p class="lb">{b.what}</p></div>
+            <span class="lb">{b.started}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>
+
+<style>
+  /* current builds */
+  .builds { display: grid; gap: 16px; }
+  .build { display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
+  .photo {
+    min-height: 240px; display: grid; place-items: center;
+    /* a breadboard: rows of little holes */
+    background-color: #1b1f1c;
+    background-image: radial-gradient(circle, #343a35 1.6px, transparent 2px);
+    background-size: 14px 14px;
+    border-right: 1px solid var(--line);
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .photo span { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--card); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .body { padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h3 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .what { margin: 0; color: var(--muted); }
+  .progress { display: flex; align-items: center; gap: 14px; }
+  .leds { display: flex; gap: 6px; }
+  .leds i { width: 14px; height: 14px; border-radius: 50%; background: #2a2f2b; border: 1px solid var(--line); }
+  .leds i.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .nextstep, .parts { margin: 0; font-size: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+  .nextstep span, .parts span { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); min-width: 80px; }
+  .parts em { font-style: normal; font-size: 13px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; }
+  .started { margin: auto 0 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* learning path drawn as a circuit trace */
+  .path { list-style: none; margin: 0; padding: 28px 24px 22px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative; }
+  .path li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 0 6px; }
+  .path li::before { content: ''; position: absolute; top: 9px; left: -50%; right: 50%; height: 3px; background: var(--line); }
+  .path li:first-child::before { display: none; }
+  .path li.done::before, .path li.learning::before { background: var(--accent); }
+  .pad { position: relative; z-index: 1; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line); background: var(--paper); }
+  .done .pad { border-color: var(--accent); background: var(--accent); }
+  .learning .pad { border-color: var(--accent); animation: glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 7px var(--accent-dim); } }
+  @media (prefers-reduced-motion: reduce) { .learning .pad { animation: none; } }
+  .name { font-size: 14px; line-height: 1.3; }
+  li.next .name { color: var(--muted); }
+  .state { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .learning .state { color: var(--accent); }
+
+  /* log + past builds */
+  .log, .past { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .log li, .past li { display: grid; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .log li { grid-template-columns: 90px 100px 1fr; }
+  .past li { grid-template-columns: 100px 1fr auto; }
+  .log .k, .past .k { justify-self: start; }
+  time { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .lt { margin: 0; }
+  .lb { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 760px) {
+    .build { grid-template-columns: 1fr; }
+    .photo { min-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .path { grid-auto-flow: row; gap: 18px; }
+    .path li { flex-direction: row; text-align: left; }
+    .path li::before { display: none; }
+    .state { margin-left: auto; }
+    .log li { grid-template-columns: 1fr; gap: 4px; }
+    .past li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

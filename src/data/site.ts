@@ -197,3 +197,55 @@ export const shelf: ShelfItem[] = [
   { type: 'paper', title: '[Research paper title]', author: '[Authors]', year: '[2019]', topics: ['tools'], status: 'read', note: '[What it showed, in one plain sentence.]', link: '#' },
   { type: 'paper', title: '[Research paper title]', author: '[Authors]', year: '[2017]', topics: ['community'], status: 'read', note: '[What it showed, in one plain sentence.]', link: '#' },
 ];
+
+// Workbench: hardware learning and small electronics builds.
+// Build status: 'idea' | 'on the bench' | 'working' | 'shelved'.
+// Learning path state: 'done' | 'learning' | 'next'.
+// Photos: put image files in public/workbench/ and set photo: '/workbench/name.jpg'.
+export type Build = {
+  slug: string;
+  title: string;
+  what: string;
+  status: 'idea' | 'on the bench' | 'working' | 'shelved';
+  stepsDone: number;
+  steps: number;
+  next?: string;
+  parts: string[];
+  photo?: string;
+  started: string;
+};
+export const workbench = {
+  path: [
+    { name: '[e.g. Voltage, current & resistance]', state: 'done' },
+    { name: '[e.g. Reading circuit diagrams]', state: 'done' },
+    { name: '[e.g. Soldering]', state: 'done' },
+    { name: '[e.g. Microcontrollers]', state: 'learning' },
+    { name: '[e.g. Sensors & motors]', state: 'next' },
+    { name: '[e.g. Designing my own circuit board]', state: 'next' },
+  ] as { name: string; state: 'done' | 'learning' | 'next' }[],
+  builds: [
+    {
+      slug: 'build-one', title: '[Current build]', what: '[One line: what it does, in plain words]',
+      status: 'on the bench', stepsDone: 3, steps: 5, next: '[The next step, e.g. "Add a screen to show the reading"]',
+      parts: ['[e.g. Arduino Nano]', '[e.g. temperature sensor]', '[e.g. small screen]'], started: 'Nov 2026',
+    },
+    {
+      slug: 'build-two', title: '[Next build]', what: '[One line: what it will do]',
+      status: 'idea', stepsDone: 0, steps: 4, next: '[First step, e.g. "Order the parts"]',
+      parts: ['[e.g. motor]', '[e.g. battery pack]'], started: 'Dec 2026',
+    },
+    {
+      slug: 'build-three', title: '[Finished build]', what: '[What it does, and where it lives now]',
+      status: 'working', stepsDone: 4, steps: 4, parts: ['[e.g. LEDs]', '[e.g. button]'], started: 'Sep 2026',
+    },
+    {
+      slug: 'build-four', title: '[Build I paused]', what: '[What it was meant to do, and why you paused it]',
+      status: 'shelved', stepsDone: 2, steps: 5, parts: ['[e.g. speaker]'], started: 'Jul 2026',
+    },
+  ] as Build[],
+  log: [
+    { date: 'Dec 2026', build: '[Current build]', kind: 'it worked', text: '[A small win, e.g. "The sensor reads the right temperature"]' },
+    { date: 'Nov 2026', build: '[Current build]', kind: 'it broke', text: '[A failure, e.g. "Burned out an LED: forgot the resistor"]' },
+    { date: 'Oct 2026', build: '[Finished build]', kind: 'learned', text: '[Something you understood for the first time]' },
+  ] as { date: string; build: string; kind: 'it worked' | 'it broke' | 'learned'; text: string }[],
+};
