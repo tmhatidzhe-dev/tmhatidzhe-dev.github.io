@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { shelf, topics, type ShelfItem } from '../data/site';
+import { me, shelf, topics, type ShelfItem } from '../data/site';
 
 const typeName = { book: 'Book', article: 'Article', paper: 'Research paper' } as const;
 const statusName = { reading: 'Reading now', tbr: 'To be read', read: 'Read' } as const;
@@ -25,7 +25,7 @@ const placed: Placed[] = shelf.map((item, i) => {
 });
 
 // One wooden shelf per status. Standing items wrap onto extra rows; papers lie in one pile at the end of the first row.
-const ROW = 1000, PILE = 250;
+const ROW = 540, PILE = 240;
 const shelves = (['reading', 'tbr', 'read'] as const).map((status) => {
   const items = placed.filter((p) => p.status === status);
   const standing = items.filter((p) => p.type !== 'paper');
@@ -46,15 +46,11 @@ const intro = {
 };
 ---
 <Base title="Bookshelf">
-  <section class="page-top">
-    <p class="kicker">Bookshelf</p>
-    <h1 class="title">What I read <span class="dim">and why</span></h1>
-    <p class="sub">Books, articles and research papers: what I'm reading now, what's next, and what I've finished. Click anything to take it off the shelf.</p>
-  </section>
+  <p class="intro">Books, articles and research papers: what I'm reading now, what's next, and what I've finished. Click anything to take it off the shelf. If you'd like to suggest something, <a class="link" href={`mailto:${me.email}?subject=A%20reading%20suggestion`}>drop me a message</a>.</p>
 
   {shelves.map((sh) => (
     <section class="case" data-shelf={sh.status}>
-      <h2 class="section-h">{statusName[sh.status]} · {sh.items.length}</h2>
+      <h2 class="section-h">{statusName[sh.status]} <em>· {sh.items.length}</em></h2>
       <p class="shelf-intro">{intro[sh.status]}</p>
       {sh.rows.map((row, ri) => (
         <div class="row">
@@ -130,22 +126,22 @@ const intro = {
 
   <h2 class="section-h">The full list</h2>
   <div class="filters" data-group="status">
-    <span class="label">Shelf</span>
-    <button aria-pressed="true" data-value="all">All</button>
-    <button aria-pressed="false" data-value="reading">Reading now</button>
-    <button aria-pressed="false" data-value="tbr">To be read</button>
-    <button aria-pressed="false" data-value="read">Read</button>
+    <span class="label">shelf:</span>
+    <button aria-pressed="true" data-value="all">all</button>
+    <button aria-pressed="false" data-value="reading">reading now</button>
+    <button aria-pressed="false" data-value="tbr">to be read</button>
+    <button aria-pressed="false" data-value="read">read</button>
   </div>
   <div class="filters" data-group="type">
-    <span class="label">Type</span>
-    <button aria-pressed="true" data-value="all">All</button>
-    <button aria-pressed="false" data-value="book">Books</button>
-    <button aria-pressed="false" data-value="article">Articles</button>
-    <button aria-pressed="false" data-value="paper">Papers</button>
+    <span class="label">type:</span>
+    <button aria-pressed="true" data-value="all">all</button>
+    <button aria-pressed="false" data-value="book">books</button>
+    <button aria-pressed="false" data-value="article">articles</button>
+    <button aria-pressed="false" data-value="paper">papers</button>
   </div>
   <div class="filters" data-group="topic">
-    <span class="label">Topic</span>
-    <button aria-pressed="true" data-value="all">All</button>
+    <span class="label">topic:</span>
+    <button aria-pressed="true" data-value="all">all</button>
     {topics.map((t) => <button aria-pressed="false" data-value={t}>{t}</button>)}
   </div>
   <ul class="list">
@@ -210,13 +206,13 @@ const intro = {
 
 <style>
   .case { margin-bottom: 12px; }
-  .case .section-h { margin-top: 56px; margin-bottom: 6px; }
+  .case .section-h { margin-top: 40px; margin-bottom: 2px; }
   .shelf-intro { color: var(--muted); margin: 0 0 6px; font-size: 15px; }
 
   /* shelves */
-  .row { padding: 0 12px; margin-top: 18px; }
-  .stand { display: flex; align-items: flex-end; gap: 4px; min-height: 270px; padding: 30px 16px 0; overflow-x: auto; }
-  .plank { height: 16px; background: linear-gradient(#2c312d, #1a1e1b); border-top: 2px solid var(--accent); border-radius: 2px; box-shadow: 0 18px 30px -12px #000; }
+  .row { padding: 0; margin-top: 10px; }
+  .stand { display: flex; align-items: flex-end; gap: 4px; min-height: 270px; padding: 30px 14px 0; overflow-x: auto; }
+  .plank { height: 14px; background: linear-gradient(var(--plank-a), var(--plank-b)); border-top: 2px solid var(--accent); border-radius: 2px; box-shadow: 0 16px 24px -14px #0008; }
 
   /* standing books */
   .spine {
@@ -273,8 +269,8 @@ const intro = {
   @media (prefers-reduced-motion: reduce) { .spine, .bundle { transition: none; } }
 
   /* the item taken off the shelf */
-  .pulled { margin-top: 22px; padding: 28px; position: relative; }
-  .pulled article { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: start; }
+  .pulled { margin-top: 20px; padding: 24px; position: relative; }
+  .pulled article { display: grid; grid-template-columns: 130px 1fr; gap: 24px; align-items: start; }
   .pulled article[hidden], .pulled[hidden] { display: none; }
   .cover { aspect-ratio: 2 / 3; background: var(--c); border-radius: 3px 8px 8px 3px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 8px 0 10px -6px #0006, 0 20px 30px -16px #000; color: #111; font-weight: 700; font-size: 15px; line-height: 1.15; }
   .cover.article { border-radius: 2px; justify-content: space-between; }
@@ -289,21 +285,21 @@ const intro = {
   .page i { display: block; width: 100%; height: 3px; background: #d6d0c0; border-radius: 2px; }
   .page i.short { width: 60%; align-self: flex-start; }
   .meta { display: flex; gap: 10px; align-items: center; margin: 0; font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  h3 { font-size: 32px; letter-spacing: -0.02em; margin: 12px 0 2px; font-weight: 600; }
+  h3 { font-size: 24px; margin: 10px 0 0; font-weight: 700; }
   .by { color: var(--muted); margin: 0 0 18px; }
-  .why { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.3; max-width: 46ch; }
-  .why span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 6px; }
+  .why { margin: 0; font-style: italic; font-size: 17px; max-width: 50ch; }
+  .why span { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
   .read { display: inline-block; margin-top: 18px; color: var(--accent); text-decoration: none; font-weight: 500; }
   .close { position: absolute; top: 16px; right: 16px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
   .close:hover { color: var(--ink); }
 
   /* full list */
-  .filters + .filters { margin-top: -14px; }
-  .list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .list li { display: grid; grid-template-columns: 130px 1fr 240px; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .filters + .filters { margin-top: 0; }
+  .list { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--line); }
+  .list li { display: grid; grid-template-columns: 120px 1fr 190px; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
   .list li[hidden] { display: none; }
   .list .k { justify-self: start; }
-  .lt { margin: 0; font-weight: 600; }
+  .lt { margin: 0; }
   .lt a { text-decoration: none; }
   .lt a:hover { color: var(--accent); }
   .star { color: var(--changed); font-size: 13px; }

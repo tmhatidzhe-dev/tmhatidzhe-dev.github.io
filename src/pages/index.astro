@@ -1,52 +1,34 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectList from '../components/ProjectList.astro';
-import { me, about, kindLabel } from '../data/site';
+import { me, about, kindLabel, projects, notes, shelf } from '../data/site';
 const latest = about.releases.find((r) => r.tag === 'latest')!;
+const reading = shelf.filter((s) => s.status === 'reading');
+
+// The "latest" feed: one calm list of what's new across the site.
+const feed = [
+  { icon: '✦', href: '/about', title: `Updated to ${about.version}`, sub: latest.items.map(([k, t]) => `${kindLabel[k]}: ${t}`).join(' · '), date: me.updated },
+  ...reading.map((r) => ({ icon: '❡', href: '/bookshelf', title: `Reading: ${r.title}`, sub: r.note, date: 'now' })),
+  ...notes.slice(0, 2).map((n) => ({ icon: '✎', href: '/learning', title: n.topic, sub: `${n.status}: ${n.text}`, date: n.date })),
+  ...projects.slice(0, 3).map((p) => ({ icon: '▶', href: '/projects', title: p.title, sub: p.summary, date: p.year })),
+];
 ---
 <Base>
-  <section class="hero">
-    <p class="kicker">Version {about.version.slice(1)} · updated {me.updated}</p>
-    <h1 class="title">Hi, I'm {me.name}.<br /><span class="dim">{me.thread}</span></h1>
-    <div class="facts">
-      <span><b>What I do</b>{me.role}</span>
-      <span><b>Based in</b>{me.location}</span>
-      <span class="ok"><b>Status</b>Open to new projects</span>
-    </div>
-    <p class="looking">Looking for: {me.lookingFor}</p>
-    <div class="cta">
-      <a class="btn" href={`mailto:${me.email}`}>Get in touch →</a>
-      <a class="btn ghost" href="/about">Get to know me</a>
-    </div>
-  </section>
-
-  <a class="whatsnew panel" href="/about">
-    <span class="chip on">What's new in {about.version}</span>
-    <span class="items">{latest.items.map(([k]) => kindLabel[k]).join(' · ')}</span>
-    <span class="go">See all updates →</span>
-  </a>
-
-  <h2 class="section-h">Selected work</h2>
-  <ProjectList slugs={['project-one', 'project-two', 'project-three']} />
-  <p class="more"><a href="/projects">All projects →</a></p>
+  <p class="intro">Hi, I'm <strong>{me.name}</strong>. {me.thread}</p>
+  <p class="intro">{me.role}. Right now I'm looking for {me.lookingFor.toLowerCase()}. If that sounds like you, <a class="link" href={`mailto:${me.email}`}>say hello</a>.</p>
+  <hr class="rule" />
+  <h2 class="section-h">Latest <em>· what's new around here</em></h2>
+  <ul class="entries">
+    {feed.map((f) => (
+      <li>
+        <a class="entry" href={f.href}>
+          <span class="icon" aria-hidden="true">{f.icon}</span>
+          <span>
+            <span class="e-title">{f.title}</span>
+            <span class="e-sub">{f.sub}</span>
+          </span>
+          <span class="e-date">{f.date}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </Base>
-
-<style>
-  .hero { padding: 88px 0 56px; }
-  .title { font-size: clamp(48px, 7.5vw, 96px); margin-bottom: 30px; }
-  .facts { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; }
-  .facts span { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .facts b { font-family: var(--mono); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; background: #20241f; color: var(--muted); padding: 6px 10px; display: flex; align-items: center; }
-  .facts span { padding-right: 10px; gap: 10px; align-items: center; }
-  .facts .ok { border-color: var(--accent); color: var(--accent); }
-  .looking { color: var(--muted); margin: 24px 0 0; font-size: 18px; }
-  .cta { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
-
-  .whatsnew { display: flex; align-items: center; gap: 16px; padding: 16px 20px; text-decoration: none; flex-wrap: wrap; transition: border-color .2s; }
-  .whatsnew:hover { border-color: var(--accent); }
-  .items { color: var(--muted); font-size: 15px; }
-  .go { margin-left: auto; font-size: 15px; color: var(--accent); font-weight: 500; }
-  .more { margin-top: 18px; }
-  .more a { color: var(--muted); text-decoration: none; }
-  .more a:hover { color: var(--accent); }
-</style>
