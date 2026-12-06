@@ -1,4 +1,4 @@
-3D models from Poly Haven (https://polyhaven.com), released under CC0 (public domain).
-desk_lamp_arm_01, book_encyclopedia_set_01, Camera_01, tea_set_01, potted_plant_04,
-stationery_supplies, round_spectacles, office_notepads.
+3D models from Poly Haven (https://polyhaven.com), released under CC0 (public domain):
+Camera_01, tea_set_01 (cup and saucer), round_spectacles.
 Textures resized to 512px and meshes compressed with gltf-transform (meshopt).
+Everything else in the room is modelled in code (src/scripts/room.ts).

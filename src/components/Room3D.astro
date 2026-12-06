@@ -2,10 +2,10 @@
 // The real-time 3D room for laptops and desktops. Phones, old browsers and
 // "reduce motion" users keep the flat desk (it stays in the page either way).
 import { me, profile, coffeeSpots, experiments, record, shelf, odds } from '../data/site';
-const covers = [
-  ...shelf.filter((s) => s.status === 'reading' && s.cover).map((s) => ({ src: s.cover!, title: s.title })),
-  ...odds.books.filter((b) => b.status === 'reading' && b.cover).map((b) => ({ src: b.cover!, title: b.title })),
-];
+// What's on the desk right now comes straight from the reading lists in src/data/site.ts.
+const casualBooks = odds.books.filter((b) => b.status === 'reading').map((b) => ({ title: b.title, author: b.author, cover: b.cover }));
+const nonfiction = shelf.filter((s) => s.status === 'reading' && s.type === 'book').map((s) => ({ title: s.title, author: s.author, cover: s.cover }));
+const papers = shelf.filter((s) => s.status === 'reading' && s.type === 'paper').map((s) => ({ title: s.title, author: s.author, year: s.year }));
 const data = {
   name: me.name,
   role: me.role,
@@ -14,7 +14,9 @@ const data = {
   coffeeSpots,
   experiments,
   record: { title: record.title, artist: record.artist },
-  covers,
+  casualBooks,
+  nonfiction,
+  papers,
   hasEmail: !!me.email,
 };
 ---
