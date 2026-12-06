@@ -6,6 +6,11 @@ import { me, profile, coffeeSpots, experiments, record, shelf, odds } from '../d
 const casualBooks = odds.books.filter((b) => b.status === 'reading').map((b) => ({ title: b.title, author: b.author, cover: b.cover }));
 const nonfiction = shelf.filter((s) => s.status === 'reading' && s.type === 'book').map((s) => ({ title: s.title, author: s.author, cover: s.cover }));
 const papers = shelf.filter((s) => s.status === 'reading' && s.type === 'paper').map((s) => ({ title: s.title, author: s.author, year: s.year }));
+// Finished things go on the bookshelf in the room.
+const finished = [
+  ...shelf.filter((s) => s.status === 'read').map((s) => ({ title: s.title, author: s.author, cover: s.cover, favourite: !!s.favourite, rating: s.rating, kind: s.type === 'paper' ? 'paper' : 'book' })),
+  ...odds.books.filter((b) => b.status === 'read').map((b) => ({ title: b.title, author: b.author, cover: b.cover, favourite: false, rating: b.rating, kind: 'book' })),
+];
 const data = {
   name: me.name,
   role: me.role,
@@ -17,6 +22,7 @@ const data = {
   casualBooks,
   nonfiction,
   papers,
+  finished,
   hasEmail: !!me.email,
 };
 ---

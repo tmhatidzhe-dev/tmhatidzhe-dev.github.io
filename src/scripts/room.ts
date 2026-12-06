@@ -17,6 +17,7 @@ export type RoomData = {
   casualBooks: { title: string; author: string; cover?: string }[];
   nonfiction: { title: string; author: string; cover?: string }[];
   papers: { title: string; author: string; year: string }[];
+  finished: { title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
   hasEmail: boolean;
 };
 
@@ -113,9 +114,9 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.1;
 
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 20);
-  const HOME_POS = new THREE.Vector3(0.42, 1.78, 2.75);
-  const HOME_TARGET = new THREE.Vector3(0.0, 1.1, -0.15);
+  const camera = new THREE.PerspectiveCamera(37, 1, 0.05, 20);
+  const HOME_POS = new THREE.Vector3(0.1, 1.8, 3.05);
+  const HOME_TARGET = new THREE.Vector3(-0.28, 1.1, -0.15);
   camera.position.copy(HOME_POS);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -685,6 +686,104 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   interactive(pinboard, {
     label: 'the pinboard · click to read',
     focus: { pos: new THREE.Vector3(PB.x, PB.y, 0.66), target: new THREE.Vector3(PB.x, PB.y, WALL_Z) },
+  });
+
+  // ---------- bookshelf (left of the desk): everything I've finished ----------
+  const SH = { x: -1.78, w: 0.66, h: 1.95, d: 0.3, rows: [0.06, 0.44, 0.82, 1.2, 1.58] };
+  const shelfUnit = new THREE.Group();
+  const shelfWood = std({ map: woodTexture('#6e4325', 'rgba(25,10,3,1)'), roughness: 0.5, color: '#b07a48' });
+  const sideG = new THREE.BoxGeometry(0.025, SH.h, SH.d);
+  for (const sx of [-SH.w / 2, SH.w / 2]) { const sd = mesh(sideG, shelfWood); sd.position.set(sx, SH.h / 2, 0); shelfUnit.add(sd); }
+  const backPanel = mesh(new THREE.BoxGeometry(SH.w, SH.h, 0.01), std({ map: woodTexture('#4a2b16', 'rgba(15,6,2,1)'), roughness: 0.7, color: '#7a5233' }));
+  backPanel.position.set(0, SH.h / 2, -SH.d / 2 + 0.005); shelfUnit.add(backPanel);
+  const topBoard = mesh(new THREE.BoxGeometry(SH.w + 0.03, 0.025, SH.d + 0.01), shelfWood); topBoard.position.set(0, SH.h, 0); shelfUnit.add(topBoard);
+  for (const ry of SH.rows) { const b = mesh(new THREE.BoxGeometry(SH.w - 0.02, 0.022, SH.d - 0.01), shelfWood); b.position.set(0, ry - 0.011, 0.004); shelfUnit.add(b); }
+  shelfUnit.position.set(SH.x, 0, WALL_Z + SH.d / 2 + 0.005);
+  scene.add(shelfUnit);
+
+  // finished books, filled in from the top shelf down; favourites stand face-out
+  const finishedBooks = data.finished.filter((f) => f.kind === 'book');
+  const finishedPapers = data.finished.filter((f) => f.kind === 'paper');
+  const stars = (r?: number) => (r ? ' · ' + '★'.repeat(Math.max(1, Math.min(5, Math.round(r)))) : '');
+  const vSpine = (title: string, author: string, bg: string) => canvasTexture(160, 1024, (c, w, h) => {
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(0, 40, w, 6); c.fillRect(0, h - 46, w, 6);
+    const light = parseInt(bg.slice(1, 3), 16) + parseInt(bg.slice(3, 5), 16) + parseInt(bg.slice(5, 7), 16) > 420;
+    c.save(); c.translate(w / 2, h / 2); c.rotate(Math.PI / 2);
+    c.fillStyle = light ? '#1a1a1a' : '#f4efe4'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '700 56px "Inter Tight", sans-serif'; c.fillText(title.slice(0, 24), -60, 0);
+    c.font = '400 40px "Instrument Serif", serif'; c.fillText(author.slice(0, 18), 330, 0);
+    c.restore();
+  });
+  const rowsTop = [SH.rows[3], SH.rows[2], SH.rows[4], SH.rows[1], SH.rows[0]]; // eye level first, then up and down
+  let row = 0, cursor = -SH.w / 2 + 0.03;
+  const nextSlot = (width: number) => {
+    if (cursor + width > SH.w / 2 - 0.03) { row++; cursor = -SH.w / 2 + 0.03; }
+    if (row >= rowsTop.length) return null;
+    const x = cursor + width / 2; cursor += width + 0.003;
+    return { x, y: rowsTop[row] };
+  };
+  finishedBooks.forEach((bk, i) => {
+    const col = spineColours[(bk.title.length + i) % spineColours.length];
+    const hgt = 0.2 + ((bk.title.length * 7) % 5) * 0.012;
+    const pageMat = std({ color: '#efe6cf', roughness: 0.95 });
+    const coverMat = bk.cover ? std({ map: (() => { const tx = loader.load(bk.cover!); tx.colorSpace = THREE.SRGBColorSpace; return tx; })(), roughness: 0.55 }) : std({ color: col, roughness: 0.6 });
+    const plain = std({ color: col, roughness: 0.6 });
+    let b: THREE.Mesh;
+    if (bk.favourite && bk.cover) {
+      // face-out: cover towards the room, leaning slightly back
+      const slot = nextSlot(0.15); if (!slot) return;
+      b = mesh(new THREE.BoxGeometry(0.145, 0.215, 0.028), [pageMat, plain, pageMat, pageMat, coverMat, plain]);
+      b.position.set(slot.x, slot.y + 0.1075, -0.05); b.rotation.x = -0.12;
+    } else {
+      const thick = 0.026 + (bk.title.length % 4) * 0.006;
+      const slot = nextSlot(thick); if (!slot) return;
+      b = mesh(new THREE.BoxGeometry(thick, hgt, 0.2), [pageMat, plain, pageMat, pageMat, std({ map: vSpine(bk.title, bk.author, col), roughness: 0.6 }), plain]);
+      b.position.set(slot.x, slot.y + hgt / 2, -0.03);
+    }
+    shelfUnit.add(b);
+    interactive(b, { label: `${bk.title} — ${bk.author}${stars(bk.rating)}${bk.favourite ? ' · a favourite' : ''}`, onClick: () => go('/bookshelf') });
+  });
+  if (finishedPapers.length) {
+    // a magazine file of finished papers
+    const slot = nextSlot(0.09);
+    if (slot) {
+      const fileTex = canvasTexture(256, 768, (c, w, h) => {
+        c.fillStyle = '#e8e2d2'; c.fillRect(0, 0, w, h);
+        c.save(); c.translate(w / 2, h / 2); c.rotate(-Math.PI / 2);
+        c.fillStyle = '#111'; c.textAlign = 'center'; c.font = '700 54px "Inter Tight", sans-serif'; c.fillText(`papers · ${finishedPapers.length}`, 0, 18);
+        c.restore();
+      });
+      const side = std({ color: '#d9d2c0', roughness: 0.7 });
+      const file = mesh(new THREE.BoxGeometry(0.08, 0.27, 0.22), [side, side, side, side, std({ map: fileTex, roughness: 0.7 }), side]);
+      file.position.set(slot.x, slot.y + 0.135, -0.03);
+      shelfUnit.add(file);
+      interactive(file, { label: `finished papers: ${finishedPapers.map((p) => p.title).join(' · ').slice(0, 90)}`, onClick: () => go('/bookshelf') });
+    }
+  }
+  // bookends after the last item, or an "empty" card
+  if (finishedBooks.length || finishedPapers.length) {
+    const end = nextSlot(0.012);
+    if (end) { const be = mesh(new THREE.BoxGeometry(0.008, 0.15, 0.13), std({ color: '#151515', metalness: 0.6, roughness: 0.35 })); be.position.set(end.x, end.y + 0.075, -0.03); shelfUnit.add(be); }
+  } else {
+    const cardTex = canvasTexture(600, 400, (c, w, h) => {
+      c.fillStyle = '#fbf9f2'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#1d2433'; c.font = '700 64px Caveat, cursive'; c.textAlign = 'center';
+      c.fillText('finished books', w / 2, 150); c.fillText('land here.', w / 2, 230);
+      c.fillStyle = '#7a7f86'; c.font = '400 44px Caveat, cursive'; c.fillText('(first one coming soon)', w / 2, 320);
+    });
+    const card = mesh(new THREE.PlaneGeometry(0.15, 0.1), std({ map: cardTex, roughness: 0.8 }));
+    card.position.set(0, SH.rows[3] + 0.06, -0.02); card.rotation.x = -0.15; shelfUnit.add(card);
+  }
+  // a soft warm light so the spines can be read
+  const shelfLight = new THREE.PointLight('#ffcf9a', 0.9, 1.6, 2);
+  shelfLight.position.set(0.15, 1.45, 0.4); shelfUnit.add(shelfLight);
+  // a small moon on the top of the shelf (more moon later)
+  const miniMoon = mesh(new THREE.SphereGeometry(0.045, 40, 30), std({ map: moonTex, roughness: 0.9, emissive: '#3a3226', emissiveIntensity: 0.2 }));
+  miniMoon.position.set(0.18, SH.h + 0.06, 0); shelfUnit.add(miniMoon);
+  interactive(shelfUnit, {
+    label: `my finished shelf · ${data.finished.length ? data.finished.length + ' so far · click to read the spines' : 'empty for now'}`,
+    focus: { pos: new THREE.Vector3(SH.x + 0.12, 1.3, 0.75), target: new THREE.Vector3(SH.x, 1.22, WALL_Z + 0.1) },
   });
 
   // ---------- hardware corner: green mat, breadboard, wires, LEDs, soldering iron ----------
