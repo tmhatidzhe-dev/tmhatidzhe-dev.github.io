@@ -106,7 +106,7 @@ export const workbench = {
 };
 
 // ---------- Odds & ends: the extra things about me ----------
-// Photos: drop image files into public/odds/film/ or public/odds/skate/
+// Photos: drop image files into public/odds/film/
 // and list them below, e.g. { src: '/odds/film/roll1-03.jpg', caption: 'Sofia, spring', film: 'Kodak Portra 400' }
 export const odds = {
   // Non-technical reading. status: 'reading' | 'read' | 'tbr'
@@ -117,10 +117,6 @@ export const odds = {
   film: {
     intro: 'I shoot on film.',
     photos: [] as { src: string; caption?: string; film?: string; camera?: string }[],
-  },
-  skating: {
-    intro: 'I rollerblade.',
-    photos: [] as { src: string; caption?: string }[],
   },
   // e.g. { name: 'Turkish', level: 'native' }. level: 'native' | 'fluent' | 'conversational' | 'learning'
   languages: [] as { name: string; level: string }[],

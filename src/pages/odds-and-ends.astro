@@ -9,11 +9,9 @@ const bookColors = ['#e9e4d6', '#4f8f6a', '#c2593f', '#3f6fc2', '#d9b44a', '#8a5
 const tiles = [
   { id: 'reading', title: 'Off-duty reading', hint: odds.books.length ? `${odds.books.length} on the go` : 'coming soon' },
   { id: 'film', title: 'Film photography', hint: odds.film.photos.length ? `${odds.film.photos.length} frames` : 'photos coming soon' },
-  { id: 'skating', title: 'Rollerblading', hint: odds.skating.photos.length ? `${odds.skating.photos.length} snaps` : 'photos coming soon' },
   { id: 'words', title: 'Languages & words', hint: odds.words.length ? `${odds.words.length} favourite words` : 'coming soon' },
 ];
 const emptyFrames = 5;
-const emptySnaps = 3;
 ---
 <Base title="Odds & ends">
   <section class="page-top">
@@ -31,9 +29,6 @@ const emptySnaps = 3;
           )}
           {t.id === 'film' && (
             <svg viewBox="0 0 48 48"><rect x="6" y="12" width="26" height="26" rx="3" /><rect x="11" y="8" width="16" height="4" rx="1" /><path d="M32 17h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8" /><line x1="35" y1="21" x2="39" y2="21" /><line x1="35" y1="25" x2="39" y2="25" /><line x1="35" y1="29" x2="39" y2="29" /></svg>
-          )}
-          {t.id === 'skating' && (
-            <svg viewBox="0 0 48 48"><path d="M14 6h10v16l12 6a4 4 0 0 1 2 3.5V34H10V10a4 4 0 0 1 4-4z" /><line x1="10" y1="34" x2="38" y2="34" /><circle cx="13" cy="40" r="3.5" /><circle cx="21" cy="40" r="3.5" /><circle cx="29" cy="40" r="3.5" /><circle cx="37" cy="40" r="3.5" /></svg>
           )}
           {t.id === 'words' && (
             <svg viewBox="0 0 48 48"><path d="M6 10h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" /><text x="11" y="25" font-size="12" font-weight="700" stroke="none">Aa</text><path d="M37 18h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2v5l-6-5h-6" /></svg>
@@ -86,28 +81,6 @@ const emptySnaps = 3;
             ))}
       </div>
       {odds.film.photos.length === 0 && <span class="developing">still developing · photos coming soon</span>}
-    </div>
-  </section>
-
-  <!-- Rollerblading -->
-  <section class="tab-panel" id="panel-skating" role="tabpanel" aria-labelledby="tab-skating" data-panel="skating">
-    <p class="lead">{odds.skating.intro}</p>
-    <div class="snaps">
-      {odds.skating.photos.length > 0
-        ? odds.skating.photos.map((p, i) => (
-            <figure class="snap" style={`--r:${[-3, 2, -1.5, 3, -2][i % 5]}deg`}>
-              <span class="tape" aria-hidden="true"></span>
-              <img src={p.src} alt={p.caption ?? `Rollerblading photo ${i + 1}`} loading="lazy" />
-              {p.caption && <figcaption>{p.caption}</figcaption>}
-            </figure>
-          ))
-        : Array.from({ length: emptySnaps }, (_, i) => (
-            <figure class="snap empty" style={`--r:${[-3, 2, -1.5][i]}deg`}>
-              <span class="tape" aria-hidden="true"></span>
-              <div class="blank"></div>
-              <figcaption>coming soon</figcaption>
-            </figure>
-          ))}
     </div>
   </section>
 
@@ -176,7 +149,7 @@ const emptySnaps = 3;
   .page-top { padding-bottom: 32px; }
 
   /* the tiles */
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
   .tile {
     font: inherit; color: var(--ink); text-align: left; cursor: pointer;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
@@ -229,15 +202,6 @@ const emptySnaps = 3;
   .frame figcaption em { font-style: normal; margin-left: auto; opacity: .7; }
   .developing { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -60%); background: var(--paper); color: var(--muted); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
 
-  /* rollerblading snapshots */
-  .snaps { display: flex; gap: 26px; flex-wrap: wrap; padding: 10px 4px 20px; }
-  .snap { position: relative; margin: 0; background: #f4f1e8; padding: 10px 10px 0; width: 210px; transform: rotate(var(--r)); box-shadow: 0 16px 26px -14px #000; transition: transform .3s; }
-  .snap:hover { transform: rotate(0deg) scale(1.03); z-index: 1; }
-  .snap img, .snap .blank { display: block; width: 190px; height: 190px; object-fit: cover; }
-  .snap .blank { background: repeating-linear-gradient(45deg, #dcd7ca 0 10px, #e5e0d3 10px 20px); }
-  .snap figcaption { font-family: var(--serif); font-style: italic; color: #333; font-size: 19px; text-align: center; padding: 8px 0 12px; }
-  .tape { position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; margin-left: -35px; background: #e8e1b8cc; transform: rotate(-4deg); }
-
   /* languages & words */
   .langs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .langs li { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -256,6 +220,5 @@ const emptySnaps = 3;
 
   @media (max-width: 760px) {
     .tiles { grid-template-columns: 1fr 1fr; }
-    .snap { width: 170px; } .snap img, .snap .blank { width: 150px; height: 150px; }
   }
 </style>
