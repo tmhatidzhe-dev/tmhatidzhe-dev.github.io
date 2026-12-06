@@ -76,7 +76,11 @@ export type ShelfItem = {
   note?: string;
   link?: string;
 };
-export const shelf: ShelfItem[] = [];
+export const shelf: ShelfItem[] = [
+  { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading' },
+  { type: 'book', title: 'Letters to Milena', author: 'Franz Kafka', year: '1952', topics: ['literature'], status: 'reading' },
+  { type: 'book', title: 'On the Shortness of Life', author: 'Seneca', year: 'c. 49 AD', topics: ['philosophy'], status: 'reading' },
+];
 export const shelfTopics = [...new Set(shelf.flatMap((s) => s.topics))];
 
 // ---------- Workbench: hardware learning and small builds ----------
@@ -99,4 +103,15 @@ export const workbench = {
   builds: [] as Build[],
   // e.g. { date: 'Dec 2026', build: 'Weather station', kind: 'it broke', text: 'Burned out an LED: forgot the resistor' }
   log: [] as { date: string; build: string; kind: 'it worked' | 'it broke' | 'learned'; text: string }[],
+};
+
+// ---------- Odds & ends: the extra things about me ----------
+export const odds = {
+  // e.g. { name: 'Turkish', level: 'native' } — level: 'native' | 'fluent' | 'conversational' | 'learning'
+  languages: [] as { name: string; level: string }[],
+  // Favourite words, especially untranslatable ones.
+  // e.g. { word: 'Yakamoz', lang: 'Turkish', meaning: 'the reflection of the moon on water' }
+  words: [] as { word: string; lang: string; meaning: string }[],
+  // Anything else: small facts, obsessions, hobbies. e.g. { title: 'Collects old dictionaries', text: '...' }
+  extras: [] as { title: string; text?: string }[],
 };

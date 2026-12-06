@@ -1,0 +1,59 @@
+---
+// Easter egg. Two ways to find it:
+// 1. click the tiny, faint panda face in the footer
+// 2. type "panda" anywhere on the site
+---
+<div class="panda-peek" aria-hidden="true">
+  <div class="bubble">You found me! Panda is my nickname.</div>
+  <svg viewBox="0 0 120 100" class="panda-svg">
+    <circle cx="26" cy="24" r="16" fill="#151515" />
+    <circle cx="94" cy="24" r="16" fill="#151515" />
+    <ellipse cx="60" cy="60" rx="46" ry="42" fill="#f6f4ee" />
+    <ellipse cx="41" cy="54" rx="11" ry="14" fill="#151515" transform="rotate(-20 41 54)" />
+    <ellipse cx="79" cy="54" rx="11" ry="14" fill="#151515" transform="rotate(20 79 54)" />
+    <circle cx="43" cy="52" r="4" fill="#fff" />
+    <circle cx="77" cy="52" r="4" fill="#fff" />
+    <circle cx="44" cy="51" r="1.8" fill="#151515" />
+    <circle cx="78" cy="51" r="1.8" fill="#151515" />
+    <ellipse cx="60" cy="70" rx="7" ry="5" fill="#151515" />
+    <path d="M53 78 Q60 84 67 78" stroke="#151515" stroke-width="2.5" fill="none" stroke-linecap="round" />
+    <circle cx="32" cy="72" r="5" fill="#f4a3a3" opacity=".6" />
+    <circle cx="88" cy="72" r="5" fill="#f4a3a3" opacity=".6" />
+  </svg>
+</div>
+
+<script>
+  const peek = document.querySelector<HTMLElement>('.panda-peek')!;
+  let timer: number | undefined;
+  const show = () => {
+    peek.classList.add('up');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => peek.classList.remove('up'), 4500);
+  };
+  document.querySelectorAll('[data-panda]').forEach((el) => el.addEventListener('click', show));
+  let typed = '';
+  window.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'panda') show();
+  });
+  peek.addEventListener('click', () => peek.classList.remove('up'));
+</script>
+
+<style is:global>
+  .panda-peek { position: fixed; right: 40px; bottom: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; transform: translateY(110%); transition: transform .6s cubic-bezier(.2, 1.4, .4, 1); cursor: pointer; }
+  .panda-peek.up { transform: translateY(18%); }
+  .panda-svg { width: 130px; height: auto; display: block; filter: drop-shadow(0 -6px 18px #0006); }
+  .panda-peek .bubble { background: var(--accent); color: var(--paper); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 14px; margin-bottom: 6px; white-space: nowrap; position: relative; }
+  .panda-peek .bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+  .panda-peek.up .panda-svg { animation: wiggle 1.2s ease-in-out .6s 2; }
+  @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .panda-peek { transition: none; } .panda-peek.up .panda-svg { animation: none; } }
+
+  /* the tiny hidden trigger in the footer */
+  .panda-hide { border: 0; background: none; padding: 0; cursor: pointer; opacity: .18; transition: opacity .3s; line-height: 0; }
+  .panda-hide:hover { opacity: 1; }
+  .panda-hide svg { width: 14px; height: 12px; }
+</style>

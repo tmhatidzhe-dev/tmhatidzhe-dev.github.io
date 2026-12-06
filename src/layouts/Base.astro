@@ -1,4 +1,5 @@
 ---
+import Panda from '../components/Panda.astro';
 import { me, about } from '../data/site';
 interface Props { title?: string; noindex?: boolean }
 const { title, noindex = false } = Astro.props;
@@ -9,6 +10,7 @@ const nav = [
   { href: '/learning', label: 'Learning' },
   { href: '/bookshelf', label: 'Bookshelf' },
   { href: '/workbench', label: 'Workbench' },
+  { href: '/odds-and-ends', label: 'Odds & ends' },
 ];
 ---
 <!doctype html>
@@ -33,12 +35,18 @@ const nav = [
   </header>
   <main><slot /></main>
   <footer class="site-footer">
-    <span>© {new Date().getFullYear()} {me.name}{about.version && ` · ${about.version}`}</span>
+    <span>
+      © {new Date().getFullYear()} {me.name}{about.version && ` · ${about.version}`}
+      <button class="panda-hide" data-panda aria-label="A small surprise">
+        <svg viewBox="0 0 14 12" aria-hidden="true"><circle cx="3" cy="3" r="2.3" fill="currentColor" /><circle cx="11" cy="3" r="2.3" fill="currentColor" /><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.2" /><circle cx="5" cy="6.5" r="1.2" fill="currentColor" /><circle cx="9" cy="6.5" r="1.2" fill="currentColor" /></svg>
+      </button>
+    </span>
     <span>
       {me.email ? <a href={`mailto:${me.email}`}>{me.email}</a> : <span>Contact details coming soon</span>}
       {me.links.map((l) => <a href={l.href}>{l.label}</a>)}
     </span>
   </footer>
+  <Panda />
 </body>
 </html>
 

@@ -116,10 +116,12 @@ const intro = {
               </p>
               <h3>{f.title}</h3>
               <p class="by">{f.author}</p>
-              <p class="why">
-                <span>{f.status === 'read' ? 'Why it stuck with me' : f.status === 'reading' ? 'Why I picked it up' : 'Why it is on my list'}</span>
-                {f.note}
-              </p>
+              {f.note && (
+                <p class="why">
+                  <span>{f.status === 'read' ? 'Why it stuck with me' : f.status === 'reading' ? 'Why I picked it up' : 'Why it is on my list'}</span>
+                  {f.note}
+                </p>
+              )}
               {f.link && <a href={f.link} class="read">Read it →</a>}
             </div>
             <button class="close" aria-label="Put it back">Put it back ×</button>
@@ -156,7 +158,7 @@ const intro = {
         <span class={`k k-${s.type === 'book' ? 'added' : s.type === 'article' ? 'fixed' : 'changed'}`}>{typeName[s.type]}</span>
         <div class="main">
           <p class="lt">{s.link ? <a href={s.link}>{s.title}</a> : s.title} {s.favourite && <span class="star" title="Favourite">★</span>}</p>
-          <p class="ln">{s.note}</p>
+          {s.note && <p class="ln">{s.note}</p>}
         </div>
         <div class="side">
           <span>{s.author} · {s.year}</span>
