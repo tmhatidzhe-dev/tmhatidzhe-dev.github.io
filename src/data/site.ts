@@ -130,7 +130,7 @@ export const olCoverIsbn = (isbn: string) => `/covers/isbn-${isbn}.jpg`;
 export const olWork = (key: string) => `https://openlibrary.org/works/${key}`;
 
 export const shelf: ShelfItem[] = [
-  { type: 'book', title: 'Chip War', author: 'Chris Miller', year: '2022', topics: ['technology'], status: 'read', cover: olCoverIsbn('9781982172008'), link: 'https://openlibrary.org/isbn/9781982172008' },
+  { type: 'book', title: 'Chip War', author: 'Chris Miller', year: '2022', topics: ['technology'], status: 'read', favourite: true, rating: 5, cover: olCoverIsbn('9781982172008'), link: 'https://openlibrary.org/isbn/9781982172008' },
   { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading', cover: olCover(15092439), link: olWork('OL42453624W') },
   { type: 'paper', title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', author: 'Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, Margaret Mitchell', year: '2021', topics: ['ai'], status: 'reading', link: 'https://dl.acm.org/doi/10.1145/3442188.3445922' },
   { type: 'paper', title: 'Attention Is All You Need', author: 'Ashish Vaswani et al.', year: '2017', topics: ['ai'], status: 'reading', link: 'https://arxiv.org/abs/1706.03762' },
