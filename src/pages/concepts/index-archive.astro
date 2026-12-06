@@ -1,0 +1,203 @@
+---
+// CONCEPT B: "The Hati Index". A personal archive: "I probably know someone" finder, a monthly digest, interests as collectable stamps.
+const fields = ['AI safety', 'future of work', 'education', 'UX & design', 'European startups', 'fintech', 'hardware', 'photography', 'languages', 'music', 'research', 'policy', 'venture capital', 'climate', 'health'];
+const stamps = [
+  { n: '001', name: 'Coffee', c: '#7a4b2f', bg: '#f1d9b5', icon: 'cup' },
+  { n: '002', name: 'Sudoku', c: '#1f3f8f', bg: '#dfe7fb', icon: 'grid' },
+  { n: '003', name: 'Film', c: '#c2411e', bg: '#fbe1cf', icon: 'film' },
+  { n: '004', name: 'Languages', c: '#111', bg: '#f7d65c', icon: 'aa' },
+  { n: '005', name: 'Books', c: '#2f6b3a', bg: '#d8efd2', icon: 'book' },
+  { n: '006', name: 'Piano', c: '#111', bg: '#f3f0e8', icon: 'keys' },
+  { n: '007', name: 'Candles', c: '#b5581a', bg: '#fde9c7', icon: 'flame' },
+  { n: '008', name: 'Vinyl', c: '#5a2d82', bg: '#e8dcf7', icon: 'disc' },
+];
+const month = 'December';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Concept B · The Index · Hati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="top mono">
+    <span>H_ 2027</span><span>THE HATI INDEX</span><span>MVP EDITION · VOL. 1</span>
+  </header>
+
+  <section class="hero">
+    <p class="crumbs mono">Archive / People / Ideas / Things</p>
+    <h1>The Hati <em>Index</em></h1>
+    <div class="cols">
+      <p>A personal archive of things, people and ideas, kept by a creative technologist who reads too much, drinks too much coffee and does a hundred things at once.</p>
+      <p>Everything here is catalogued, cross-referenced and slightly chaotic. 2027 is my MVP year: expect entries to be added, moved and occasionally broken.</p>
+    </div>
+  </section>
+
+  <!-- the connector -->
+  <section class="finder">
+    <div class="finder-card">
+      <p class="label mono">Index entry 000 · the connector</p>
+      <h2>Working on something? <br/><em>I probably know someone.</em></h2>
+      <p class="sub">Pick your field. If I don't know someone in it, I know someone who does.</p>
+      <div class="chips" role="group" aria-label="Fields">
+        {fields.map((f) => <button class="chip" data-field={f}>{f}</button>)}
+      </div>
+      <div class="result" aria-live="polite">
+        <span class="mono r-label">result</span>
+        <p id="result">Choose a field above.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- the digest -->
+  <section class="digest">
+    <div class="d-head">
+      <h2>the {month.toLowerCase()} digest</h2>
+      <span class="mono">entry 2026-12</span>
+    </div>
+    <div class="d-grid">
+      <div>
+        <h3 class="mono">read:</h3>
+        <div class="covers">
+          <img src="/covers/15092439.jpg" alt="Empire of AI by Karen Hao" />
+          <img src="/covers/15271406.jpg" alt="Letters to Milena by Franz Kafka" />
+          <img src="/covers/9199824.jpg" alt="On the Shortness of Life by Seneca" />
+        </div>
+        <h3 class="mono">papers on the desk:</h3>
+        <ul class="plain">
+          <li>"On the Dangers of Stochastic Parrots", <i>Bender, Gebru et al.</i></li>
+          <li>"Attention Is All You Need", <i>Vaswani et al.</i></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="mono">thinking about:</h3>
+        <ul class="plain">
+          <li>AI safety</li><li>the future of work</li><li>soft skills &amp; critical thinking</li><li>education</li><li>the European startup scene</li>
+        </ul>
+        <h3 class="mono">on the turntable:</h3>
+        <p class="soon">coming soon</p>
+      </div>
+      <div>
+        <h3 class="mono">in:</h3>
+        <ul class="plain">
+          <li>an MVP year</li><li>film cameras</li><li>sudoku</li><li>candles at the desk</li>
+        </ul>
+        <h3 class="mono">doing:</h3>
+        <ul class="plain"><li>building this website, in public</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- stamps -->
+  <section class="collection">
+    <div class="c-head">
+      <h2>The <em>Collection</em></h2>
+      <p>Things I collect, love, or can't stop doing. Eight stamps so far.</p>
+    </div>
+    <div class="stamps">
+      {stamps.map((s, i) => (
+        <figure class="stamp" style={`--c:${s.c};--bg:${s.bg};--r:${[-4, 3, -2, 5, -3, 2, -5, 4, -1][i]}deg`} tabindex="0">
+          <div class="inner">
+          <div class="art">
+            {s.icon === 'cup' && <svg viewBox="0 0 60 60"><path d="M14 22h28v16a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z" /><path d="M42 26h4a6 6 0 0 1 0 12h-4" /><path d="M22 10c0 4 4 4 4 8M30 8c0 4 4 4 4 8" /></svg>}
+            {s.icon === 'grid' && <svg viewBox="0 0 60 60"><rect x="10" y="10" width="40" height="40" /><path d="M23 10v40M37 10v40M10 23h40M10 37h40" /><text x="13" y="21" font-size="9">5</text><text x="40" y="48" font-size="9">3</text><text x="27" y="34" font-size="9">8</text></svg>}
+            {s.icon === 'film' && <svg viewBox="0 0 60 60"><rect x="8" y="18" width="44" height="30" rx="4" /><circle cx="30" cy="33" r="9" /><rect x="14" y="12" width="12" height="6" /></svg>}
+            {s.icon === 'aa' && <svg viewBox="0 0 60 60"><text x="8" y="42" font-size="30" font-family="serif" stroke="none" fill="currentColor">Aä</text></svg>}
+            {s.icon === 'book' && <svg viewBox="0 0 60 60"><path d="M10 14c8-3 14-3 20 2 6-5 12-5 20-2v32c-8-3-14-3-20 2-6-5-12-5-20-2z" /><path d="M30 16v32" /></svg>}
+            {s.icon === 'keys' && <svg viewBox="0 0 60 60"><rect x="8" y="16" width="44" height="30" /><path d="M16 16v30M24 16v30M32 16v30M40 16v30" /><rect x="13" y="16" width="5" height="17" fill="currentColor" /><rect x="29" y="16" width="5" height="17" fill="currentColor" /><rect x="37" y="16" width="5" height="17" fill="currentColor" /></svg>}
+            {s.icon === 'flame' && <svg viewBox="0 0 60 60"><rect x="20" y="30" width="20" height="22" /><path d="M30 10c6 8 6 12 0 18-6-6-6-10 0-18z" /></svg>}
+            {s.icon === 'disc' && <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" /><circle cx="30" cy="30" r="7" /><circle cx="30" cy="30" r="15" /></svg>}
+            {s.icon === 'panda' && <svg viewBox="0 0 60 60"><circle cx="16" cy="16" r="7" fill="currentColor" /><circle cx="44" cy="16" r="7" fill="currentColor" /><circle cx="30" cy="32" r="18" /><ellipse cx="23" cy="30" rx="4" ry="6" fill="currentColor" /><ellipse cx="37" cy="30" rx="4" ry="6" fill="currentColor" /><ellipse cx="30" cy="40" rx="3" ry="2" fill="currentColor" /></svg>}
+          </div>
+          <figcaption><span>{s.name}</span><span class="mono">No. {s.n}</span></figcaption>
+          </div>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <footer class="foot mono">
+    <span>Hati · creative technologist</span><span>catalogued with coffee</span>
+  </footer>
+
+  <script>
+    const res = document.getElementById('result')!;
+    const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.classList.toggle('on', x === c));
+      const f = c.dataset.field!;
+      res.innerHTML = `<b>${f}:</b> yes, I probably know someone. Or I know someone who does. <a href="#">Ask me for an intro →</a>`;
+    }));
+  </script>
+
+  <style>
+    :root { --paper: #f3efe6; --ink: #121212; --muted: #6d675c; --line: #d9d2c4; --hl: #2f55d4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Inter Tight', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+    a { color: inherit; }
+    .top { display: flex; justify-content: space-between; padding: 18px 32px; font-size: 11px; letter-spacing: .1em; border-bottom: 1px solid var(--ink); }
+
+    .hero { max-width: 1120px; margin: 0 auto; padding: 70px 32px 40px; }
+    .crumbs { font-size: 12px; color: var(--muted); }
+    h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(64px, 11vw, 150px); line-height: .9; margin: 10px 0 30px; letter-spacing: -0.02em; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 760px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; }
+    .cols p { margin: 0; }
+
+    .finder { max-width: 1120px; margin: 0 auto; padding: 20px 32px; }
+    .finder-card { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 40px; display: grid; gap: 14px; }
+    .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #ffffff88; margin: 0; }
+    .finder h2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1; margin: 0; font-weight: 600; letter-spacing: -0.02em; }
+    .finder h2 em { color: #f7d65c; }
+    .sub { margin: 0; color: #ffffffaa; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { font: 500 14px 'Inter Tight', sans-serif; border: 1px solid #ffffff44; background: none; color: var(--paper); padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: all .15s; }
+    .chip:hover { border-color: #f7d65c; color: #f7d65c; }
+    .chip.on { background: #f7d65c; color: var(--ink); border-color: #f7d65c; }
+    .result { border-top: 1px dashed #ffffff33; padding-top: 16px; margin-top: 6px; display: flex; gap: 16px; align-items: baseline; }
+    .r-label { font-size: 11px; color: #ffffff66; text-transform: uppercase; }
+    .result p { margin: 0; font-size: 18px; }
+    .result :global(a) { color: #f7d65c; }
+
+    .digest { max-width: 1120px; margin: 60px auto 0; padding: 0 32px; }
+    .d-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+    .d-head h2 { font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 34px; margin: 0; letter-spacing: -0.02em; }
+    .d-head span { font-size: 11px; color: var(--muted); }
+    .d-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 40px; padding: 24px 0; }
+    h3 { font-size: 13px; font-weight: 700; margin: 18px 0 8px; }
+    .covers { display: flex; gap: 10px; }
+    .covers img { width: 30%; aspect-ratio: 2/3; object-fit: cover; box-shadow: 0 10px 16px -10px #0007; }
+    .plain { list-style: none; padding: 0; margin: 0; font-size: 15px; line-height: 1.7; }
+    .soon { color: var(--muted); font-style: italic; margin: 0; }
+
+    .collection { max-width: 1120px; margin: 70px auto 0; padding: 0 32px; }
+    .c-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+    .c-head h2 { font-size: 64px; margin: 0; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+    .c-head p { margin: 0; color: var(--muted); max-width: 32ch; }
+    .stamps { display: flex; flex-wrap: wrap; gap: 26px; padding: 40px 10px 30px; justify-content: center; }
+    .stamp {
+      margin: 0; width: 150px; padding: 7px; transform: rotate(var(--r)); transition: transform .25s;
+      /* perforated edge: paper-coloured holes around a white stamp */
+      background: radial-gradient(circle, var(--paper) 3.6px, #fff 4px) -6px -6px / 12px 12px;
+      filter: drop-shadow(0 8px 10px #0003);
+      cursor: pointer;
+    }
+    .stamp:hover, .stamp:focus { transform: rotate(0) scale(1.08); outline: none; }
+    .inner { background: #fff; padding: 4px; }
+  .art { background: var(--bg); color: var(--c); aspect-ratio: 4/5; display: grid; place-items: center; }
+    .art svg { width: 70%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .art svg text { stroke: none; fill: currentColor; font-family: 'JetBrains Mono', monospace; }
+    figcaption { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 2px 2px; font-size: 13px; font-weight: 600; }
+    figcaption .mono { font-size: 9px; color: var(--muted); font-weight: 400; }
+
+    .foot { display: flex; justify-content: space-between; padding: 24px 32px; border-top: 1px solid var(--ink); font-size: 11px; margin-top: 40px; }
+    @media (max-width: 800px) { .cols, .d-grid { grid-template-columns: 1fr; } .finder-card { padding: 26px; } }
+  </style>
+</body>
+</html>

@@ -1,0 +1,174 @@
+---
+// CONCEPT C: "Public Beta". The MVP year as a product launch: bold yellow, a record-crate "about me", a 12-piece experiment puzzle.
+const sleeves = [
+  { t: 'creative technologist', tag: 'A1', c: '#111', bg: '#f5ef4a', hand: true },
+  { t: 'MVP year', tag: 'A2', c: '#fff', bg: '#111' },
+  { t: 'language geek', tag: 'A3', c: '#111', bg: '#ffffff', hand: true },
+  { t: 'film photographer', tag: 'A4', c: '#fff', bg: '#c2411e' },
+  { t: 'coffee lover', tag: 'B1', c: '#111', bg: '#e9d8bf', hand: true },
+  { t: 'piano', tag: 'B2', c: '#fff', bg: '#2a4fb5' },
+  { t: 'sudoku, candles, vinyl', tag: 'B3', c: '#111', bg: '#c8b6f0', hand: true },
+  { t: 'books', tag: 'B4', c: '#111', bg: '#ffffff' },
+];
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Concept C · Public Beta · Hati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="ticker mono" aria-hidden="true">
+    <div class="run">
+      {[0, 1].map(() => (
+        <span>now reading: Empire of AI ✦ Letters to Milena ✦ On the Shortness of Life ✦ thinking about: AI safety, future of work, European startups ✦ on the turntable: coming soon ✦ status: public beta ✦ </span>
+      ))}
+    </div>
+  </div>
+
+  <header class="nav">
+    <span class="logo">HATI<sup>β</sup></span>
+    <nav class="mono"><a href="#">work</a><a href="#">learning</a><a href="#">bookshelf</a><a href="#">workbench</a><a href="#">odds &amp; ends</a></nav>
+  </header>
+
+  <section class="hero">
+    <p class="mono tag">v2027 · public beta</p>
+    <h1>HATI<span>.</span></h1>
+    <div class="hero-row">
+      <p class="pitch">Creative technologist. Running 2027 as an <mark>MVP year</mark>: small experiments, shipped fast, learned in public.</p>
+      <div class="badge">
+        <span class="mono">known bugs</span>
+        <p>thinks at 100 mph · does a hundred things at once · possibly a doxastic voluntarist (unconfirmed)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="crate-wrap">
+    <div class="sec-head">
+      <h2>about me, <em>pulled from the crate</em></h2>
+      <p class="mono">hover a sleeve ↓</p>
+    </div>
+    <div class="crate">
+      {sleeves.map((s, i) => (
+        <div class="sleeve" style={`--c:${s.c};--bg:${s.bg};--i:${i}`} tabindex="0">
+          <span class="disc" aria-hidden="true"></span>
+          <span class="face">
+            <span class={`t ${s.hand ? 'hand' : ''}`}>{s.t}</span>
+            <span class="mono tagline">{s.tag}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="puzzle-wrap">
+    <div class="sec-head">
+      <h2>the 2027 <em>experiment board</em></h2>
+      <p class="mono">12 months · 12 experiments · 0 shipped (yet)</p>
+    </div>
+    <div class="puzzle">
+      {months.map((m, i) => (
+        <div class={`piece ${i === 0 ? 'next' : ''}`} style={`--i:${i}`}>
+          <span class="mono m">{m} '27</span>
+          <span class="exp">{i === 0 ? 'experiment #1 starts here' : 'coming soon'}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="think">
+    <h2>I think &amp; talk about</h2>
+    <ul>
+      {['AI', 'AI safety', 'future of work', 'soft skills', 'critical thinking', 'innovation', 'design', 'UX', 'education', 'startups', 'European startup scene'].map((t) => <li>{t}</li>)}
+    </ul>
+    <p class="connector">Need someone in a field? <span class="hand">I probably know them.</span> <a href="#" class="mono">ask for an intro →</a></p>
+  </section>
+
+  <footer class="foot mono"><span>© 2027 hati · build 0.1.0-beta</span><span>report a bug: coming soon</span></footer>
+
+  <style>
+    :root { --y: #f5ef4a; --ink: #0e0e0e; --paper: #fbfaf5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Inter Tight', system-ui, sans-serif; overflow-x: hidden; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hand { font-family: 'Caveat', cursive; }
+    em { font-family: 'Instrument Serif', serif; font-weight: 400; font-style: italic; }
+    a { color: inherit; }
+
+    .ticker { background: var(--ink); color: var(--y); font-size: 12px; overflow: hidden; white-space: nowrap; padding: 8px 0; }
+    .run { display: inline-flex; animation: tick 40s linear infinite; }
+    @keyframes tick { to { transform: translateX(-50%); } }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; }
+    .logo { font-weight: 900; font-size: 22px; letter-spacing: -0.04em; }
+    .logo sup { color: #c2411e; font-size: 12px; }
+    .nav nav { display: flex; gap: 20px; font-size: 13px; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { background: var(--y); }
+
+    .hero { background: var(--y); padding: 40px 32px 50px; position: relative; overflow: hidden; }
+    .tag { margin: 0; font-size: 13px; }
+    h1 { font-size: clamp(120px, 26vw, 380px); font-weight: 900; letter-spacing: -0.07em; line-height: .78; margin: 20px 0 30px -0.04em; }
+    h1 span { color: #c2411e; }
+    .hero-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: end; }
+    .pitch { font-size: clamp(22px, 2.6vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 0; max-width: 24ch; }
+    mark { background: var(--ink); color: var(--y); padding: 0 .2em; }
+    .badge { background: var(--ink); color: var(--paper); padding: 18px 20px; transform: rotate(2deg); }
+    .badge span { font-size: 11px; color: var(--y); text-transform: uppercase; letter-spacing: .1em; }
+    .badge p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+
+    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; padding: 0 32px; }
+    .sec-head h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; letter-spacing: -0.04em; margin: 0; line-height: 1; }
+    .sec-head p { font-size: 12px; margin: 0; color: #666; }
+
+    .crate-wrap { padding: 70px 0 30px; }
+    .crate { display: flex; align-items: flex-end; padding: 60px 32px 0; overflow-x: auto; min-height: 380px; border-bottom: 14px solid #2a2622; }
+    .sleeve {
+      flex: none; position: relative; width: 250px; height: 250px; margin-right: -135px; color: var(--c);
+      transform: rotate(calc((var(--i) - 3) * 1.2deg)); transition: transform .35s cubic-bezier(.2,.9,.3,1.2), margin .35s; cursor: pointer;
+    }
+    .sleeve:hover, .sleeve:focus { transform: translateY(-70px) rotate(0); margin-right: -20px; z-index: 5; outline: none; }
+    .face { position: absolute; inset: 0; z-index: 1; background: var(--bg); border: 1px solid #0002; box-shadow: -10px 0 24px -12px #0006; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .sleeve .t { font-weight: 800; font-size: 24px; line-height: 1; letter-spacing: -0.02em; max-width: 105px; }
+    .sleeve .t.hand { font-weight: 700; font-size: 34px; letter-spacing: 0; }
+    .tagline { font-size: 11px; opacity: .7; }
+    .disc { position: absolute; top: 10px; right: 10px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 34px, #111 35px 37px, transparent 38px), repeating-radial-gradient(#111 0 2px, #222 2px 4px); z-index: 0; transition: right .35s; }
+    .sleeve:hover .disc, .sleeve:focus .disc { right: -110px; }
+    .crate .sleeve:last-child { margin-right: 0; }
+
+    .puzzle-wrap { padding: 60px 0; }
+    .puzzle { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 30px 32px 0; border: 2px solid var(--ink); }
+    .piece { position: relative; aspect-ratio: 1; border-right: 1.5px solid #0003; border-bottom: 1.5px solid #0003; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
+    /* jigsaw knobs: one pokes right, one pokes down */
+    .piece::after, .piece::before { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: inherit; z-index: 2; }
+    .piece::after { right: -14px; top: 50%; margin-top: -13px; border-right: 1.5px solid #0003; }
+    .piece::before { bottom: -14px; left: 50%; margin-left: -13px; border-bottom: 1.5px solid #0003; }
+    .piece:nth-child(n+7)::before { display: none; }
+    .piece:nth-child(6n)::after { display: none; }
+    .piece .m { font-size: 11px; color: #777; }
+    .piece .exp { font-size: 14px; color: #999; }
+    .piece.next { background: var(--y); }
+    .piece.next .exp { color: var(--ink); font-weight: 700; }
+    .piece:hover { background: #f6f6f0; }
+
+    .think { padding: 40px 32px 70px; }
+    .think h2 { font-size: 14px; font-family: 'JetBrains Mono', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; }
+    .think ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 4px; margin: 0; }
+    .think li { font-size: clamp(26px, 3.6vw, 48px); font-weight: 800; letter-spacing: -0.03em; }
+    .think li::after { content: ' /'; color: #c2411e; font-weight: 400; }
+    .think li:last-child::after { content: ''; }
+    .connector { margin-top: 30px; font-size: 22px; font-weight: 600; }
+    .connector .hand { font-size: 32px; background: var(--y); padding: 0 6px; }
+    .connector a { font-size: 14px; margin-left: 10px; }
+
+    .foot { display: flex; justify-content: space-between; background: var(--ink); color: var(--y); padding: 16px 32px; font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) { .run { animation: none; } }
+    @media (max-width: 800px) { .hero-row { grid-template-columns: 1fr; } .puzzle { grid-template-columns: repeat(3, 1fr); } .piece:nth-child(6n)::after { display: block; } .piece:nth-child(3n)::after { display: none; } .nav nav { display: none; } }
+  </style>
+</body>
+</html>

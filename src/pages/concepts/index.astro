@@ -1,0 +1,26 @@
+---
+const concepts = [
+  { href: '/concepts/desk', name: 'A · The Desk', pitch: 'Your homepage is your actual desk: sticky notes, coffee, a spinning record, a playable sudoku, a candle that turns the lights off. Messy by default, with a "tidy up my desk" button. Drag the coffee cup to find the panda.', from: 'sticky-note portfolio · folders · VHS about-me' },
+  { href: '/concepts/index-archive', name: 'B · The Hati Index', pitch: 'You as a curated archive. Leads with "I probably know someone": pick a field, get an intro offer. Then a monthly digest and your interests as collectable stamps.', from: 'Collectors Club stamps · January digest · Repository of Remnants · personal curation' },
+  { href: '/concepts/beta', name: 'C · Public Beta', pitch: 'The MVP year as a product launch. Huge yellow type, a crate of record sleeves for the about-me, a 12-piece experiment board for 2027, and a live ticker.', from: 'yellow street study · VHS labels · jigsaw tracklist' },
+];
+---
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>Concepts · Hati</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet" /></head>
+<body>
+  <p class="k">draft · not live</p>
+  <h1>Three directions</h1>
+  {concepts.map((c) => (
+    <a class="c" href={c.href}><h2>{c.name} →</h2><p>{c.pitch}</p><span>from the pins: {c.from}</span></a>
+  ))}
+  <style>
+    body { font-family: 'Inter Tight', sans-serif; max-width: 760px; margin: 60px auto; padding: 0 24px; background: #fbfaf5; color: #111; }
+    .k { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #777; }
+    h1 { font-size: 56px; letter-spacing: -0.04em; margin: 6px 0 30px; }
+    .c { display: block; text-decoration: none; color: inherit; border-top: 2px solid #111; padding: 20px 0 26px; }
+    .c:hover h2 { background: #f5ef4a; }
+    h2 { margin: 0 0 8px; font-size: 26px; display: inline-block; }
+    p { margin: 0 0 8px; font-size: 17px; line-height: 1.5; }
+    span { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #777; }
+  </style>
+</body></html>
