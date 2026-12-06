@@ -1,44 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectList from '../components/ProjectList.astro';
-import { me, about, kindLabel } from '../data/site';
-const latest = about.releases.find((r) => r.tag === 'latest')!;
+import ComingSoon from '../components/ComingSoon.astro';
+import { me, about, kindLabel, projects } from '../data/site';
+const latest = about.releases.find((r) => r.tag === 'latest');
+const facts = [
+  { k: 'What I do', v: me.role },
+  { k: 'Based in', v: me.location },
+].filter((f) => f.v);
 ---
 <Base>
   <section class="hero">
-    <p class="kicker">Version {about.version.slice(1)} · updated {me.updated}</p>
-    <h1 class="title">Hi, I'm {me.name}.<br /><span class="dim">{me.thread}</span></h1>
-    <div class="facts">
-      <span><b>What I do</b>{me.role}</span>
-      <span><b>Based in</b>{me.location}</span>
-      <span class="ok"><b>Status</b>Open to new projects</span>
-    </div>
-    <p class="looking">Looking for: {me.lookingFor}</p>
+    {about.version && <p class="kicker">Version {about.version.replace(/^v/, '')}{about.updated && ` · updated ${about.updated}`}</p>}
+    <h1 class="title">Hi, I'm {me.name}.{me.thread && <><br /><span class="dim">{me.thread}</span></>}</h1>
+    {!me.thread && <p class="sub">More about me is coming soon. In the meantime, have a look around.</p>}
+    {facts.length > 0 && (
+      <div class="facts">
+        {facts.map((f) => <span><b>{f.k}</b>{f.v}</span>)}
+      </div>
+    )}
+    {me.lookingFor && <p class="looking">Looking for: {me.lookingFor}</p>}
     <div class="cta">
-      <a class="btn" href={`mailto:${me.email}`}>Get in touch →</a>
-      <a class="btn ghost" href="/about">Get to know me</a>
+      {me.email && <a class="btn" href={`mailto:${me.email}`}>Get in touch →</a>}
+      <a class={`btn ${me.email ? 'ghost' : ''}`} href="/about">Get to know me</a>
     </div>
   </section>
 
-  <a class="whatsnew panel" href="/about">
-    <span class="chip on">What's new in {about.version}</span>
-    <span class="items">{latest.items.map(([k]) => kindLabel[k]).join(' · ')}</span>
-    <span class="go">See all updates →</span>
-  </a>
+  {latest && (
+    <a class="whatsnew panel" href="/about">
+      <span class="chip on">What's new in {latest.v}</span>
+      <span class="items">{latest.items.map(([k]) => kindLabel[k]).join(' · ')}</span>
+      <span class="go">See all updates →</span>
+    </a>
+  )}
 
   <h2 class="section-h">Selected work</h2>
-  <ProjectList slugs={['project-one', 'project-two', 'project-three']} />
-  <p class="more"><a href="/projects">All projects →</a></p>
+  {projects.length > 0 ? (
+    <>
+      <ProjectList slugs={projects.slice(0, 3).map((p) => p.slug)} />
+      <p class="more"><a href="/projects">All projects →</a></p>
+    </>
+  ) : (
+    <ComingSoon text="Projects coming soon" />
+  )}
 </Base>
 
 <style>
   .hero { padding: 88px 0 56px; }
-  .title { font-size: clamp(48px, 7.5vw, 96px); margin-bottom: 30px; }
-  .facts { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; }
-  .facts span { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .title { font-size: clamp(48px, 7.5vw, 96px); margin-bottom: 24px; }
+  .sub { margin-bottom: 8px; }
+  .facts { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; margin-top: 24px; }
+  .facts span { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; padding-right: 10px; gap: 10px; align-items: center; }
   .facts b { font-family: var(--mono); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; background: #20241f; color: var(--muted); padding: 6px 10px; display: flex; align-items: center; }
-  .facts span { padding-right: 10px; gap: 10px; align-items: center; }
-  .facts .ok { border-color: var(--accent); color: var(--accent); }
   .looking { color: var(--muted); margin: 24px 0 0; font-size: 18px; }
   .cta { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
 

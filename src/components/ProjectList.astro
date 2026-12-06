@@ -2,7 +2,7 @@
 import { projects } from '../data/site';
 interface Props { slugs?: string[] }
 const { slugs } = Astro.props;
-const list = slugs ? slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean) : projects;
+const list = slugs ? slugs.map((s) => projects.find((p) => p.slug === s)).filter((p) => p !== undefined) : projects;
 ---
 <div class="cards">
   {list.map((p) => (
@@ -12,9 +12,9 @@ const list = slugs ? slugs.map((s) => projects.find((p) => p.slug === s)!).filte
         <span class="chip">{p.year}</span>
       </header>
       <p class="desc">{p.summary}</p>
-      <p class="result"><span class="k k-added">Result</span>{p.outcome}</p>
+      {p.outcome && <p class="result"><span class="k k-added">Result</span>{p.outcome}</p>}
       <footer>
-        <span>My role: {p.role}</span>
+        {p.role ? <span>My role: {p.role}</span> : <span></span>}
         <span class="topics">{p.topics.map((t) => <em>{t}</em>)}</span>
       </footer>
     </article>

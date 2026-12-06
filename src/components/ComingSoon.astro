@@ -1,0 +1,10 @@
+---
+interface Props { text?: string }
+const { text = 'Coming soon' } = Astro.props;
+---
+<div class="soon"><span class="dot" aria-hidden="true"></span>{text}</div>
+
+<style>
+  .soon { display: flex; align-items: center; gap: 12px; padding: 22px 24px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim); flex: none; }
+</style>

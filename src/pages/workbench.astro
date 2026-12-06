@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ComingSoon from '../components/ComingSoon.astro';
 import { workbench } from '../data/site';
 
 const statusKind: Record<string, string> = { idea: 'planned', 'on the bench': 'changed', working: 'added', shelved: 'deprecated' };
@@ -16,6 +17,7 @@ const done = workbench.path.filter((p) => p.state === 'done').length;
   </section>
 
   <h2 class="section-h">On the bench now</h2>
+  {current.length === 0 ? <ComingSoon text="First builds coming soon" /> : (
   <div class="builds">
     {current.map((b) => (
       <article class="build panel">
@@ -35,14 +37,16 @@ const done = workbench.path.filter((p) => p.state === 'done').length;
             <span class="count">{b.stepsDone} of {b.steps} steps</span>
           </div>
           {b.next && <p class="nextstep"><span>Next step</span>{b.next}</p>}
-          <p class="parts"><span>Parts</span>{b.parts.map((p) => <em>{p}</em>)}</p>
+          {b.parts.length > 0 && <p class="parts"><span>Parts</span>{b.parts.map((p) => <em>{p}</em>)}</p>}
           <p class="started">started {b.started}</p>
         </div>
       </article>
     ))}
   </div>
+  )}
 
-  <h2 class="section-h">Learning path · {done} of {workbench.path.length} done</h2>
+  <h2 class="section-h">Learning path{workbench.path.length > 0 && ` · ${done} of ${workbench.path.length} done`}</h2>
+  {workbench.path.length === 0 ? <ComingSoon text="Learning path coming soon" /> : (
   <ol class="path panel">
     {workbench.path.map((p) => (
       <li class={p.state}>
@@ -52,8 +56,10 @@ const done = workbench.path.filter((p) => p.state === 'done').length;
       </li>
     ))}
   </ol>
+  )}
 
   <h2 class="section-h">Build log</h2>
+  {workbench.log.length === 0 ? <ComingSoon text="Build log coming soon" /> : (
   <ol class="log">
     {workbench.log.map((l) => (
       <li>
@@ -66,6 +72,7 @@ const done = workbench.path.filter((p) => p.state === 'done').length;
       </li>
     ))}
   </ol>
+  )}
 
   {past.length > 0 && (
     <>

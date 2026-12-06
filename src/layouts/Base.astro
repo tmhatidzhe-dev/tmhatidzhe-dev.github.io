@@ -33,9 +33,9 @@ const nav = [
   </header>
   <main><slot /></main>
   <footer class="site-footer">
-    <span><span class="status-dot"></span>Open to new projects · version {about.version.slice(1)}, updated {me.updated}</span>
+    <span>© {new Date().getFullYear()} {me.name}{about.version && ` · ${about.version}`}</span>
     <span>
-      <a href={`mailto:${me.email}`}>{me.email}</a>
+      {me.email ? <a href={`mailto:${me.email}`}>{me.email}</a> : <span>Contact details coming soon</span>}
       {me.links.map((l) => <a href={l.href}>{l.label}</a>)}
     </span>
   </footer>

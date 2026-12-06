@@ -1,87 +1,114 @@
 ---
 import Base from '../layouts/Base.astro';
+import ComingSoon from '../components/ComingSoon.astro';
 import { me, about, kindLabel } from '../data/site';
+const summary = [
+  { k: 'What I do', v: me.role },
+  { k: 'What connects it all', v: me.thread },
+  { k: 'Looking for', v: me.lookingFor },
+].filter((f) => f.v);
 ---
 <Base title="About">
   <section class="page-top">
     <p class="kicker">About me · the update notes</p>
-    <h1 class="title">{me.name} <span class="ver">{about.version}</span></h1>
+    <h1 class="title">{me.name} {about.version && <span class="ver">{about.version}</span>}</h1>
     <p class="sub">Like the update notes on your phone, but for a person. Every version is a chapter of my life: what I added, what changed, and what I fixed.</p>
 
-    <dl class="summary">
-      <div><dt>What I do</dt><dd>{me.role}</dd></div>
-      <div><dt>What connects it all</dt><dd>{me.thread}</dd></div>
-      <div><dt>Looking for</dt><dd>{me.lookingFor}</dd></div>
-    </dl>
-    <div class="stats">
-      {about.stats.map((s) => (
-        <div><strong>{s.n}</strong><span>{s.l}</span><small>{s.d}</small></div>
-      ))}
-    </div>
+    {summary.length > 0 && (
+      <dl class={`summary ${about.stats.length ? '' : 'alone'}`} style={`--cols:${summary.length}`}>
+        {summary.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    )}
+    {about.stats.length > 0 && (
+      <div class="stats">
+        {about.stats.map((s) => (
+          <div><strong>{s.n}</strong><span>{s.l}</span>{s.d && <small>{s.d}</small>}</div>
+        ))}
+      </div>
+    )}
   </section>
 
-  <h2 class="section-h">A note from me</h2>
-  <div class="note panel">
-    {about.note.map((p) => <p>{p}</p>)}
-    <p class="sig">{me.name}</p>
-  </div>
+  {about.note.length > 0 && (
+    <>
+      <h2 class="section-h">A note from me</h2>
+      <div class="note panel">
+        {about.note.map((p) => <p>{p}</p>)}
+        <p class="sig">{me.name}</p>
+      </div>
+    </>
+  )}
 
   <h2 class="section-h">Every version so far</h2>
-  <section class="log">
-    {about.releases.map((r) => (
-      <article class={r.tag}>
-        <div class="rail"><span class="node"></span></div>
-        <div class="content">
-          <header>
-            <h3>{r.v}</h3>
-            <time>{r.date}</time>
-            {r.label && <span class={`chip ${r.tag === 'latest' ? 'on' : ''}`}>{r.label}</span>}
-          </header>
-          <ul>
-            {r.items.map(([kind, text]) => (
-              <li><span class={`k k-${kind}`}>{kindLabel[kind]}</span><span>{text}</span></li>
-            ))}
-          </ul>
-        </div>
-      </article>
-    ))}
-  </section>
+  {about.releases.length === 0 ? (
+    <ComingSoon text="The first release notes are coming soon" />
+  ) : (
+    <section class="log">
+      {about.releases.map((r) => (
+        <article class={r.tag}>
+          <div class="rail"><span class="node"></span></div>
+          <div class="content">
+            <header>
+              <h3>{r.v}</h3>
+              <time>{r.date}</time>
+              {r.label && <span class={`chip ${r.tag === 'latest' ? 'on' : ''}`}>{r.label}</span>}
+            </header>
+            <ul>
+              {r.items.map(([kind, text]) => (
+                <li><span class={`k k-${kind}`}>{kindLabel[kind]}</span><span>{text}</span></li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
 
-  <h2 class="section-h">Where my time goes</h2>
-  <div class="time panel">
-    {about.time.map((a) => (
-      <div class="row">
-        <span class="name">{a.name}</span>
-        <span class="bar"><span style={`width:${a.share}%`}></span></span>
-        <span class="pct">{a.share}%</span>
+  {about.time.length > 0 && (
+    <>
+      <h2 class="section-h">Where my time goes</h2>
+      <div class="time panel">
+        {about.time.map((a) => (
+          <div class="row">
+            <span class="name">{a.name}</span>
+            <span class="bar"><span style={`width:${a.share}%`}></span></span>
+            <span class="pct">{a.share}%</span>
+          </div>
+        ))}
       </div>
-    ))}
-  </div>
+    </>
+  )}
 
-  <h2 class="section-h">Known issues (honestly)</h2>
-  <ul class="issues panel">
-    {about.issues.map((k) => (
-      <li>
-        <div>
-          <p>{k.text}</p>
-          <p class="how"><span>How I handle it:</span> {k.handle}</p>
-        </div>
-        <span class="chip">{k.state}</span>
-      </li>
-    ))}
-  </ul>
+  {about.issues.length > 0 && (
+    <>
+      <h2 class="section-h">Known issues (honestly)</h2>
+      <ul class="issues panel">
+        {about.issues.map((k) => (
+          <li>
+            <div>
+              <p>{k.text}</p>
+              <p class="how"><span>How I handle it:</span> {k.handle}</p>
+            </div>
+            <span class="chip">{k.state}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
 
-  <section class="cta-bar">
-    <p>Like what you see? Let's work together.</p>
-    <a class="btn" href={`mailto:${me.email}`}>Get in touch →</a>
-  </section>
+  {me.email && (
+    <section class="cta-bar">
+      <p>Like what you see? Let's work together.</p>
+      <a class="btn" href={`mailto:${me.email}`}>Get in touch →</a>
+    </section>
+  )}
 </Base>
 
 <style>
   .ver { font-family: var(--mono); font-weight: 500; font-size: 0.32em; vertical-align: super; color: var(--paper); background: var(--accent); padding: 4px 10px; border-radius: 6px; letter-spacing: 0; }
   .sub { margin-bottom: 36px; }
-  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px 12px 0 0; overflow: hidden; margin: 0; }
+  .summary { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px 12px 0 0; overflow: hidden; margin: 0; }
   .summary div { background: var(--card); padding: 20px; }
+  .summary.alone { border-radius: 12px; }
   dt { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 8px; }
   dd { margin: 0; font-size: 16px; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; }

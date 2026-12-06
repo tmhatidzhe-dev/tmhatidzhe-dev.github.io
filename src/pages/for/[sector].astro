@@ -21,10 +21,12 @@ const { s } = Astro.props;
   </section>
   <h2 class="section-h">Most relevant to you</h2>
   <ProjectList slugs={s.featured} />
+  {me.email && (
   <section class="cta-bar">
     <p>Working in {s.name}? Let's talk.</p>
     <a class="btn" href={`mailto:${me.email}?subject=${encodeURIComponent(s.name)}`}>Get in touch →</a>
   </section>
+  )}
 </Base>
 
 <style>
