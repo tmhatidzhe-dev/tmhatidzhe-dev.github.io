@@ -184,44 +184,48 @@ const intro = {
 </Base>
 
 <script>
-  // Take an item off the shelf: highlight it and show its card under that shelf.
-  const items = document.querySelectorAll<HTMLButtonElement>('[data-id]');
-  const pulled = document.querySelectorAll<HTMLElement>('.pulled');
-  const select = (id: string | null) => {
-    items.forEach((s) => s.classList.toggle('out', s.dataset.id === id));
-    pulled.forEach((p) => {
-      let any = false;
-      p.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => {
-        c.hidden = c.dataset.card !== id;
-        if (!c.hidden) any = true;
+  // Runs on every page view (pages are swapped in without a full reload).
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('.case')) return; // not this page
+    // Take an item off the shelf: highlight it and show its card under that shelf.
+    const items = document.querySelectorAll<HTMLButtonElement>('[data-id]');
+    const pulled = document.querySelectorAll<HTMLElement>('.pulled');
+    const select = (id: string | null) => {
+      items.forEach((s) => s.classList.toggle('out', s.dataset.id === id));
+      pulled.forEach((p) => {
+        let any = false;
+        p.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => {
+          c.hidden = c.dataset.card !== id;
+          if (!c.hidden) any = true;
+        });
+        p.hidden = !any;
       });
-      p.hidden = !any;
-    });
-  };
-  items.forEach((s) => s.addEventListener('click', () => {
-    select(s.classList.contains('out') ? null : s.dataset.id!);
-  }));
-  document.querySelectorAll('.pulled .close').forEach((b) => b.addEventListener('click', () => select(null)));
-  const first = document.querySelector<HTMLElement>('[data-shelf="reading"] [data-id]');
-  if (first) select(first.dataset.id!);
-
-  // Filters for the full list
-  const state: Record<string, string> = { status: 'all', type: 'all', topic: 'all' };
-  document.querySelectorAll<HTMLElement>('.filters[data-group]').forEach((group) => {
-    const btns = group.querySelectorAll<HTMLButtonElement>('button');
-    btns.forEach((b) => b.addEventListener('click', () => {
-      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      state[group.dataset.group!] = b.dataset.value!;
-      let shown = 0;
-      document.querySelectorAll<HTMLElement>('.list li').forEach((li) => {
-        const ok = (state.status === 'all' || li.dataset.status === state.status) &&
-          (state.type === 'all' || li.dataset.type === state.type) &&
-          (state.topic === 'all' || li.dataset.topics!.split(' ').includes(state.topic));
-        li.hidden = !ok;
-        if (ok) shown++;
-      });
-      (document.querySelector('p.empty') as HTMLElement).hidden = shown > 0;
+    };
+    items.forEach((s) => s.addEventListener('click', () => {
+      select(s.classList.contains('out') ? null : s.dataset.id!);
     }));
+    document.querySelectorAll('.pulled .close').forEach((b) => b.addEventListener('click', () => select(null)));
+    const first = document.querySelector<HTMLElement>('[data-shelf="reading"] [data-id]');
+    if (first) select(first.dataset.id!);
+
+    // Filters for the full list
+    const state: Record<string, string> = { status: 'all', type: 'all', topic: 'all' };
+    document.querySelectorAll<HTMLElement>('.filters[data-group]').forEach((group) => {
+      const btns = group.querySelectorAll<HTMLButtonElement>('button');
+      btns.forEach((b) => b.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        state[group.dataset.group!] = b.dataset.value!;
+        let shown = 0;
+        document.querySelectorAll<HTMLElement>('.list li').forEach((li) => {
+          const ok = (state.status === 'all' || li.dataset.status === state.status) &&
+            (state.type === 'all' || li.dataset.type === state.type) &&
+            (state.topic === 'all' || li.dataset.topics!.split(' ').includes(state.topic));
+          li.hidden = !ok;
+          if (ok) shown++;
+        });
+        (document.querySelector('p.empty') as HTMLElement).hidden = shown > 0;
+      }));
+    });
   });
 </script>
 

@@ -131,30 +131,34 @@ const emptyFrames = 5;
 </Base>
 
 <script>
-  // One interest at a time. Without JavaScript every panel simply shows.
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
-  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
-  const show = (id: string, focus = false) => {
-    tabs.forEach((t) => {
-      const on = t.dataset.tab === id;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
+  // Runs on every page view (pages are swapped in without a full reload).
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('.tiles')) return; // not this page
+    // One interest at a time. Without JavaScript every panel simply shows.
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+    const show = (id: string, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        show(t.dataset.tab!);
+        history.replaceState(null, '', `#${t.dataset.tab}`);
+      });
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+      });
     });
-    panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => {
-      show(t.dataset.tab!);
-      history.replaceState(null, '', `#${t.dataset.tab}`);
-    });
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (d) show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
-    });
+    const fromHash = location.hash.slice(1);
+    show(tabs.some((t) => t.dataset.tab === fromHash) ? fromHash : tabs[0].dataset.tab!);
   });
-  const fromHash = location.hash.slice(1);
-  show(tabs.some((t) => t.dataset.tab === fromHash) ? fromHash : tabs[0].dataset.tab!);
 </script>
 
 <style>

@@ -27,12 +27,15 @@ import { projects, topics } from '../data/site';
 </Base>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-group] button');
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const v = b.dataset.value!;
-    document.querySelectorAll<HTMLElement>('[data-topics]').forEach((card) => {
-      card.hidden = v !== 'all' && !card.dataset.topics!.split(' ').includes(v);
-    });
-  }));
+  // Runs on every page view (pages are swapped in without a full reload).
+  document.addEventListener('astro:page-load', () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-group] button');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const v = b.dataset.value!;
+      document.querySelectorAll<HTMLElement>('[data-topics]').forEach((card) => {
+        card.hidden = v !== 'all' && !card.dataset.topics!.split(' ').includes(v);
+      });
+    }));
+  });
 </script>

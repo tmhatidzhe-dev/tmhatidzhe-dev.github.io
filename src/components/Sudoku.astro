@@ -1,0 +1,244 @@
+---
+// A real 9×9 sudoku. Puzzles are generated in the browser with exactly one solution.
+// Wrong numbers are marked red until corrected. The desk card shows a mini preview; clicking opens the game.
+interface Props { style?: string }
+const { style } = Astro.props;
+---
+<div class="obj sudoku-card" style={style} data-drag>
+  <span class="small mono">sudoku break · 9×9</span>
+  <button class="mini" data-sudoku-open aria-label="Open the sudoku">
+    {Array.from({ length: 81 }, () => <i></i>)}
+  </button>
+  <button class="open mono" data-sudoku-open>play →</button>
+</div>
+
+<dialog class="sudoku-dialog" aria-label="Sudoku">
+  <div class="sd-head">
+    <div>
+      <p class="sd-kicker mono">sudoku break</p>
+      <p class="sd-stats mono"><span data-sd-time>0:00</span> · mistakes <span data-sd-mistakes>0</span></p>
+    </div>
+    <div class="sd-actions">
+      <select data-sd-level aria-label="Difficulty">
+        <option value="easy">easy</option>
+        <option value="medium" selected>medium</option>
+        <option value="hard">hard</option>
+      </select>
+      <button class="sd-btn" data-sd-new>new puzzle</button>
+      <button class="sd-btn ghost" data-sd-close aria-label="Close">close ✕</button>
+    </div>
+  </div>
+  <div class="sd-grid" data-sd-grid role="grid" aria-label="Sudoku grid"></div>
+  <div class="sd-pad">
+    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <button class="sd-num" data-sd-num={n}>{n}<small data-sd-left={n}></small></button>)}
+    <button class="sd-num erase" data-sd-num="0" aria-label="Erase">⌫</button>
+  </div>
+  <p class="sd-msg mono" data-sd-msg aria-live="polite">click a square, then a number. keyboard works too.</p>
+</dialog>
+
+<script>
+  type Board = number[];
+  const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // A random full solution: shuffle a valid pattern by rows, bands, columns, stacks and digits.
+  function solution(): Board {
+    const base = [0, 1, 2];
+    const rows = shuffle([...base]).flatMap((b) => shuffle([...base]).map((r) => b * 3 + r));
+    const cols = shuffle([...base]).flatMap((b) => shuffle([...base]).map((c) => b * 3 + c));
+    const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const out: Board = [];
+    for (const r of rows) for (const c of cols) out.push(nums[(3 * (r % 3) + Math.floor(r / 3) + c) % 9]);
+    return out;
+  }
+
+  // Counts solutions, stopping at 2 (all we need to know is "exactly one?").
+  function countSolutions(b: Board, limit = 2): number {
+    const g = b.slice();
+    let count = 0;
+    const ok = (i: number, n: number) => {
+      const r = Math.floor(i / 9), c = i % 9, br = r - (r % 3), bc = c - (c % 3);
+      for (let k = 0; k < 9; k++) {
+        if (g[r * 9 + k] === n || g[k * 9 + c] === n) return false;
+        if (g[(br + Math.floor(k / 3)) * 9 + bc + (k % 3)] === n) return false;
+      }
+      return true;
+    };
+    const solve = (): void => {
+      if (count >= limit) return;
+      // pick the empty cell with the fewest options
+      let best = -1, bestOpts: number[] = [];
+      for (let i = 0; i < 81; i++) {
+        if (g[i]) continue;
+        const opts = [];
+        for (let n = 1; n <= 9; n++) if (ok(i, n)) opts.push(n);
+        if (opts.length === 0) return;
+        if (best === -1 || opts.length < bestOpts.length) { best = i; bestOpts = opts; if (opts.length === 1) break; }
+      }
+      if (best === -1) { count++; return; }
+      for (const n of bestOpts) { g[best] = n; solve(); g[best] = 0; if (count >= limit) return; }
+    };
+    solve();
+    return count;
+  }
+
+  function makePuzzle(level: string) {
+    const sol = solution();
+    const target = level === 'easy' ? 40 : level === 'hard' ? 27 : 32;
+    const puzzle = sol.slice();
+    let givens = 81;
+    for (const i of shuffle([...Array(81).keys()])) {
+      if (givens <= target) break;
+      const keep = puzzle[i];
+      puzzle[i] = 0;
+      if (countSolutions(puzzle) !== 1) puzzle[i] = keep; else givens--;
+    }
+    return { sol, puzzle };
+  }
+
+  function init() {
+    const dialog = document.querySelector<HTMLDialogElement>('.sudoku-dialog');
+    if (!dialog || dialog.dataset.ready) return;
+    dialog.dataset.ready = '1';
+    const gridEl = dialog.querySelector<HTMLElement>('[data-sd-grid]')!;
+    const msg = dialog.querySelector<HTMLElement>('[data-sd-msg]')!;
+    const timeEl = dialog.querySelector<HTMLElement>('[data-sd-time]')!;
+    const mistakesEl = dialog.querySelector<HTMLElement>('[data-sd-mistakes]')!;
+    const level = dialog.querySelector<HTMLSelectElement>('[data-sd-level]')!;
+    const minis = [...document.querySelectorAll<HTMLElement>('.sudoku-card .mini i')];
+
+    let sol: Board = [], given: Board = [], cur: Board = [];
+    let sel = -1, mistakes = 0, start = 0, done = false;
+    const cells: HTMLButtonElement[] = [];
+
+    for (let i = 0; i < 81; i++) {
+      const c = document.createElement('button');
+      c.className = 'sd-cell';
+      c.setAttribute('role', 'gridcell');
+      c.addEventListener('click', () => select(i));
+      gridEl.appendChild(c);
+      cells.push(c);
+    }
+
+    const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const tick = () => { if (!done && start) timeEl.textContent = fmt(Math.floor((Date.now() - start) / 1000)); };
+
+    function render() {
+      const sv = sel >= 0 ? cur[sel] : 0;
+      for (let i = 0; i < 81; i++) {
+        const c = cells[i], v = cur[i], r = Math.floor(i / 9), col = i % 9;
+        c.textContent = v ? String(v) : '';
+        c.classList.toggle('given', !!given[i]);
+        c.classList.toggle('wrong', !!v && !given[i] && v !== sol[i]);
+        c.classList.toggle('sel', i === sel);
+        const sr = Math.floor(sel / 9), sc = sel % 9;
+        const peer = sel >= 0 && (r === sr || col === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(col / 3) === Math.floor(sc / 3)));
+        c.classList.toggle('peer', peer && i !== sel);
+        c.classList.toggle('same', !!sv && v === sv && i !== sel);
+        c.setAttribute('aria-label', `row ${r + 1}, column ${col + 1}: ${v || 'empty'}${c.classList.contains('wrong') ? ', wrong' : ''}`);
+      }
+      for (let n = 1; n <= 9; n++) {
+        const left = 9 - cur.filter((v, i) => v === n && v === sol[i]).length;
+        const el = dialog!.querySelector(`[data-sd-left="${n}"]`)!;
+        el.textContent = left ? String(left) : '✓';
+      }
+      minis.forEach((m, i) => { m.textContent = given[i] ? String(given[i]) : ''; });
+    }
+
+    function select(i: number) { if (done) return; sel = i; render(); cells[i].focus(); }
+
+    function enter(n: number) {
+      if (done || sel < 0 || given[sel]) return;
+      if (n === 0) { cur[sel] = 0; render(); return; }
+      if (cur[sel] === n) return;
+      cur[sel] = n;
+      if (n !== sol[sel]) { mistakes++; mistakesEl.textContent = String(mistakes); msg.textContent = 'not quite. the red one is wrong, try again.'; }
+      else msg.textContent = ' ';
+      if (cur.every((v, i) => v === sol[i])) {
+        done = true;
+        msg.textContent = `solved in ${timeEl.textContent} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}. coffee earned.`;
+        dialog!.classList.add('solved');
+        sel = -1;
+      }
+      render();
+    }
+
+    function newGame() {
+      msg.textContent = 'shuffling a fresh one…';
+      dialog!.classList.remove('solved');
+      setTimeout(() => {
+        const p = makePuzzle(level.value);
+        sol = p.sol; given = p.puzzle.slice(); cur = p.puzzle.slice();
+        sel = -1; mistakes = 0; done = false; start = Date.now();
+        mistakesEl.textContent = '0'; timeEl.textContent = '0:00';
+        msg.textContent = 'click a square, then a number. keyboard works too.';
+        render();
+      }, 20);
+    }
+
+    dialog.querySelectorAll<HTMLButtonElement>('[data-sd-num]').forEach((b) => b.addEventListener('click', () => enter(Number(b.dataset.sdNum))));
+    dialog.querySelector('[data-sd-new]')!.addEventListener('click', newGame);
+    level.addEventListener('change', newGame);
+    dialog.querySelector('[data-sd-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (/^[1-9]$/.test(e.key)) { enter(Number(e.key)); e.preventDefault(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { enter(0); e.preventDefault(); }
+      else if (e.key.startsWith('Arrow') && sel >= 0) {
+        const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key]!;
+        const n = sel + d;
+        if (n >= 0 && n < 81 && !(Math.abs(d) === 1 && Math.floor(n / 9) !== Math.floor(sel / 9))) select(n);
+        e.preventDefault();
+      }
+    });
+    document.querySelectorAll('[data-sudoku-open]').forEach((b) => b.addEventListener('click', () => {
+      dialog.showModal();
+      if (!start) start = Date.now();
+    }));
+    const w = window as unknown as { __sdTimer?: number };
+    clearInterval(w.__sdTimer);
+    w.__sdTimer = window.setInterval(tick, 1000);
+    newGame();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style is:global>
+  .sudoku-card { background: #fffdf7; color: #111; padding: 14px; box-shadow: 0 14px 22px -14px #0007; width: 220px; display: flex; flex-direction: column; gap: 8px; }
+  .sudoku-card .small { font-size: 12px; color: #0009; }
+  .sudoku-card .mini { display: grid; grid-template-columns: repeat(9, 1fr); border: 2px solid #111; padding: 0; background: #fff; cursor: pointer; }
+  .sudoku-card .mini i { font: 600 9px/1 'JetBrains Mono', monospace; font-style: normal; aspect-ratio: 1; display: grid; place-items: center; border-right: 1px solid #ddd; border-bottom: 1px solid #ddd; color: #111; }
+  .sudoku-card .mini i:nth-child(3n) { border-right-color: #111; }
+  .sudoku-card .mini i:nth-child(n+19):nth-child(-n+27), .sudoku-card .mini i:nth-child(n+46):nth-child(-n+54) { border-bottom-color: #111; }
+  .sudoku-card .open { align-self: flex-start; border: 0; background: #111; color: #f5ef4a; padding: 6px 12px; cursor: pointer; font-size: 12px; }
+
+  .sudoku-dialog { border: 0; padding: 22px; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); background: #fbf9f3; color: #111; box-shadow: 0 30px 80px -20px #000a; font-family: 'Inter Tight', system-ui, sans-serif; }
+  .sudoku-dialog::backdrop { background: #1d1b18aa; backdrop-filter: blur(3px); }
+  .sd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sd-kicker { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  .sd-stats { margin: 2px 0 0; font-size: 13px; color: #6d675c; }
+  .sd-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sd-actions select, .sd-btn { font: 500 13px 'JetBrains Mono', monospace; border: 1.5px solid #111; background: #fff; padding: 5px 9px; cursor: pointer; color: #111; }
+  .sd-btn { background: #f5ef4a; }
+  .sd-btn.ghost { background: transparent; }
+  .sd-grid { display: grid; grid-template-columns: repeat(9, 1fr); border: 2.5px solid #111; background: #fff; user-select: none; }
+  .sd-cell { aspect-ratio: 1; border: 0; border-right: 1px solid #d5d0c4; border-bottom: 1px solid #d5d0c4; background: #fff; font: 500 clamp(16px, 4.4vw, 24px) 'JetBrains Mono', monospace; color: #2a5fb0; cursor: pointer; padding: 0; transition: background .1s; }
+  .sd-cell:nth-child(3n) { border-right: 2px solid #111; }
+  .sd-cell:nth-child(9n) { border-right: 0; }
+  .sd-cell:nth-child(n+19):nth-child(-n+27), .sd-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #111; }
+  .sd-cell:nth-child(n+73) { border-bottom: 0; }
+  .sd-cell.given { color: #111; font-weight: 700; }
+  .sd-cell.peer { background: #f6f2e6; }
+  .sd-cell.same { background: #fbf3b0; }
+  .sd-cell.sel { background: #f5ef4a; outline: none; }
+  .sd-cell.wrong { color: #c62d1f; background: #fde3df; }
+  .sd-cell.wrong.sel { background: #f9c9c1; }
+  .sd-cell:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+  .sd-pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 12px; }
+  .sd-num { position: relative; border: 1.5px solid #111; background: #fff; font: 600 18px 'JetBrains Mono', monospace; padding: 8px 0 12px; cursor: pointer; color: #111; }
+  .sd-num:hover { background: #f5ef4a; }
+  .sd-num small { position: absolute; bottom: 2px; left: 0; right: 0; font-size: 9px; font-weight: 400; color: #6d675c; }
+  .sd-num.erase { background: #111; color: #f5ef4a; }
+  .sd-msg { margin: 12px 0 0; font-size: 12px; color: #6d675c; min-height: 1.4em; }
+  .sudoku-dialog.solved .sd-grid { border-color: #2f6b10; box-shadow: 0 0 0 4px #f5ef4a; }
+  .sudoku-dialog.solved .sd-msg { color: #111; font-weight: 700; }
+</style>

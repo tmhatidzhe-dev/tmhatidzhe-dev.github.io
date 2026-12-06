@@ -1,0 +1,94 @@
+---
+// The record on the turntable. It sits in the corner of every page and keeps playing
+// while the visitor moves between pages (it's kept alive by Astro's page transitions).
+// Music never starts on its own: browsers block that, and visitors hate it.
+import { record, nowPlaying } from '../data/site';
+
+const spotifyEmbed = (url?: string) => {
+  if (!url) return '';
+  const m = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(album|track|playlist|episode|show)\/([A-Za-z0-9]+)/);
+  return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0` : '';
+};
+const embed = spotifyEmbed(record.spotify);
+const mode = record.audio ? 'audio' : embed ? 'spotify' : 'empty';
+---
+<div class="player" id="record-player" data-mode={mode} data-embed={embed} transition:persist="record-player">
+  <button class="deck" aria-label={mode === 'empty' ? 'The turntable is empty for now' : `Play ${nowPlaying}`} aria-pressed="false" disabled={mode === 'empty'}>
+    <span class="vinyl" aria-hidden="true"><span class="lbl"></span></span>
+    <span class="txt">
+      <span class="kick">{mode === 'empty' ? 'turntable' : 'now spinning'}</span>
+      <span class="title">{nowPlaying || 'empty for now · coming soon'}</span>
+    </span>
+    {mode !== 'empty' && <span class="ctl" aria-hidden="true"><span class="play">▶</span><span class="pause">❚❚</span></span>}
+  </button>
+  {mode === 'audio' && <audio src={record.audio} preload="none" loop></audio>}
+  {mode === 'spotify' && <div class="drawer" hidden></div>}
+  {record.note && <p class="note">{record.note}</p>}
+</div>
+
+<script>
+  // Runs once; the player element survives page changes.
+  const root = document.getElementById('record-player');
+  if (root && !root.dataset.ready) {
+    root.dataset.ready = '1';
+    const deck = root.querySelector<HTMLButtonElement>('.deck')!;
+    const audio = root.querySelector('audio');
+    const drawer = root.querySelector<HTMLElement>('.drawer');
+    const setPlaying = (on: boolean) => {
+      deck.setAttribute('aria-pressed', String(on));
+      root.classList.toggle('on', on);
+      document.documentElement.classList.toggle('record-playing', on);
+    };
+    const toggle = () => {
+      if (audio) {
+        if (audio.paused) audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        else { audio.pause(); setPlaying(false); }
+      } else if (drawer) {
+        // Spotify: open its player (loaded only when asked for), the visitor presses play inside it.
+        if (!drawer.firstChild) {
+          const f = document.createElement('iframe');
+          f.src = root.dataset.embed!;
+          f.height = '152';
+          f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+          f.loading = 'lazy';
+          f.title = 'Spotify player';
+          drawer.appendChild(f);
+        }
+        drawer.hidden = !drawer.hidden;
+        setPlaying(!drawer.hidden);
+      }
+    };
+    deck.addEventListener('click', toggle);
+    // Page swaps reset the <html> classes; restore the 'playing' state after each one.
+    document.addEventListener('astro:after-swap', () => document.documentElement.classList.toggle('record-playing', root.classList.contains('on')));
+    audio?.addEventListener('ended', () => setPlaying(false));
+    // The turntable on the desk (or anything with data-record-toggle) controls the same record.
+    document.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-record-toggle]') && !deck.disabled) toggle();
+    });
+  }
+</script>
+
+<style is:global>
+  .player { position: fixed; left: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; max-width: min(360px, calc(100vw - 36px)); }
+  .player .deck {
+    display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border: 0; cursor: pointer; text-align: left;
+    background: #111; color: #f4f0e6; border-radius: 999px; box-shadow: 0 10px 24px -10px #0009; font: inherit; max-width: 100%;
+  }
+  .player .deck:disabled { cursor: default; opacity: .92; }
+  .player .vinyl { flex: none; width: 38px; height: 38px; border-radius: 50%; background: repeating-radial-gradient(#111 0 1.5px, #2a2a2a 1.5px 3px); display: grid; place-items: center; box-shadow: 0 0 0 2px #333; animation: rp-spin 3s linear infinite; animation-play-state: paused; }
+  .player .vinyl .lbl { width: 13px; height: 13px; border-radius: 50%; background: #f5ef4a; box-shadow: inset 0 0 0 4.5px #f5ef4a, inset 0 0 0 6px #111; }
+  .player.on .vinyl { animation-play-state: running; }
+  @keyframes rp-spin { to { transform: rotate(360deg); } }
+  .player .txt { display: flex; flex-direction: column; min-width: 0; }
+  .player .kick { font: 500 10px 'JetBrains Mono', monospace; color: #f5ef4a; text-transform: uppercase; letter-spacing: .1em; }
+  .player .title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player .ctl { margin-left: 6px; width: 26px; height: 26px; border-radius: 50%; background: #f5ef4a; color: #111; display: grid; place-items: center; font-size: 10px; flex: none; }
+  .player .pause, .player.on .play { display: none; }
+  .player.on .pause { display: inline; }
+  .player .drawer { width: 340px; max-width: calc(100vw - 36px); border-radius: 12px; overflow: hidden; box-shadow: 0 14px 30px -12px #000a; }
+  .player .drawer iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+  .player .note { margin: 0; background: #111; color: #f4f0e6; font-size: 12px; padding: 6px 10px; border-radius: 8px; max-width: 300px; }
+  @media (prefers-reduced-motion: reduce) { .player .vinyl { animation: none; } }
+  @media print { .player { display: none; } }
+</style>

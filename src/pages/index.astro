@@ -1,7 +1,8 @@
 ---
 // Homepage: Hati's desk (draggable, with a tidy-up switch) + the 2027 experiment board.
 import Base from '../layouts/Base.astro';
-import { me, profile, shelf, odds, experiments } from '../data/site';
+import Sudoku from '../components/Sudoku.astro';
+import { me, profile, shelf, odds, experiments, nowPlaying, coffeeSpots } from '../data/site';
 
 const covers = [
   ...shelf.filter((s) => s.status === 'reading' && s.cover).map((s) => ({ src: s.cover!, title: s.title })),
@@ -30,7 +31,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       <span class="small mono">small experiments · shipped fast · learned in public</span>
     </div>
 
-    <div class="obj note lilac" style="left:7%;top:20%;--r:4deg" data-drag>
+    <div class="obj note lilac" style="left:6%;top:6%;--r:4deg" data-drag>
       <span class="small mono">thinking about</span>
       <ul>{profile.thinking.map((t) => <li>{t}</li>)}</ul>
     </div>
@@ -61,9 +62,28 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       <span class="cap mono">cup no. <b id="cups">1</b> today · click for another</span>
     </div>
 
-    <div class="obj vinyl" style="left:41%;top:50%" data-drag>
+    <div class="obj receipt" style="left:2%;top:33%;--r:-3deg" data-drag>
+      <p class="r-head mono">recent fave<br />coffee spots</p>
+      <p class="r-rule mono">- - - - - - - - - - - -</p>
+      {coffeeSpots.length > 0 ? (
+        <ol class="mono">
+          {coffeeSpots.map((c) => (
+            <li>
+              <span class="r-name">{c.link ? <a href={c.link} target="_blank" rel="noopener">{c.name}</a> : c.name}</span>
+              {(c.city || c.note) && <span class="r-meta">{[c.city, c.note].filter(Boolean).join(' · ')}</span>}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="r-soon mono">coming soon</p>
+      )}
+      <p class="r-rule mono">- - - - - - - - - - - -</p>
+      <p class="r-foot mono">total: too many cups<br />thank you, come again</p>
+    </div>
+
+    <div class="obj vinyl" style="left:41%;top:50%" data-drag data-record-toggle={nowPlaying ? '' : undefined} title={nowPlaying ? 'Click to play or pause' : undefined}>
       <div class="record"><div class="label">on the<br/>turntable</div></div>
-      <span class="cap mono">now playing: {profile.nowPlaying || 'coming soon'}</span>
+      <span class="cap mono">{nowPlaying ? <>now spinning: {nowPlaying} · click to play</> : 'turntable empty · coming soon'}</span>
     </div>
 
     <div class="obj candle" style="left:87%;top:57%" data-drag>
@@ -72,11 +92,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       <span class="cap mono">blow it out</span>
     </div>
 
-    <div class="obj sudoku" style="left:63%;top:60%;--r:2deg" data-drag>
-      <span class="small mono">sudoku break (4×4) · click a blank</span>
-      <div class="grid" id="sudoku"></div>
-      <span class="small mono" id="sudoku-status">&nbsp;</span>
-    </div>
+    <Sudoku style="left:63%;top:57%;--r:2deg" />
 
     {covers.length > 0 && (
       <a class="obj books" style="left:26%;top:62%" href="/bookshelf" data-drag>
@@ -90,10 +106,6 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       <span class="hand">film photos, soon</span>
     </a>
 
-    <div class="obj keys" style="left:5%;top:5%;--r:-4deg" data-drag aria-label="Piano">
-      {Array.from({ length: 10 }, (_, i) => <span class={[1, 2, 4, 5, 6, 8, 9].includes(i) ? 'k has-black' : 'k'}></span>)}
-      <span class="cap mono">piano</span>
-    </div>
 
     <div class="obj lang" style="left:21%;top:44%;--r:-6deg" data-drag>
       <span class="w" id="hello">hello</span>
@@ -177,23 +189,6 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
     h = (h + 1) % hellos.length; document.getElementById('hello').textContent = hellos[h];
   });
 
-  const solution = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
-  const given = [1,0,0,4, 0,4,1,0, 2,0,0,3, 0,3,2,0];
-  const grid = document.getElementById('sudoku');
-  const status = document.getElementById('sudoku-status');
-  given.forEach((g) => {
-    const c = document.createElement('button');
-    c.className = 'cell' + (g ? ' given' : '');
-    c.textContent = g ? String(g) : '';
-    c.disabled = !!g;
-    c.setAttribute('aria-label', g ? `given ${g}` : 'empty cell');
-    c.addEventListener('click', () => {
-      c.textContent = String(((Number(c.textContent) || 0) % 4) + 1);
-      const cells = [...grid.children].map((x) => Number(x.textContent));
-      status.textContent = cells.every((v, j) => v === solution[j]) ? 'solved. coffee earned.' : ' ';
-    });
-    grid.appendChild(c);
-  });
 </script>
 
 <style is:global>
@@ -207,8 +202,8 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 
 <style>
   .desk { position: relative; height: 900px; max-width: 1280px; margin: 0 auto; }
-  .obj { position: absolute; transform: rotate(var(--r, 0deg)); cursor: grab; user-select: none; touch-action: none; transition: transform .2s; text-decoration: none; color: inherit; }
-  .obj.lift { cursor: grabbing; transform: rotate(0deg) scale(1.03); }
+  :global(.desk .obj) { position: absolute; transform: rotate(var(--r, 0deg)); cursor: grab; user-select: none; touch-action: none; transition: transform .2s; text-decoration: none; color: inherit; }
+  :global(.desk .obj.lift) { cursor: grabbing; transform: rotate(0deg) scale(1.03); }
   .cap { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; text-align: center; }
   .small { font-size: 12px; color: #0009; display: block; }
   .mono { font-family: var(--mono); }
@@ -230,11 +225,25 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 
   .cup { width: 150px; }
   .cup svg { width: 150px; height: 150px; filter: drop-shadow(0 12px 14px #0004); }
+  .receipt { width: 190px; background: #fffef9; color: #222; padding: 14px 14px 18px; box-shadow: 0 12px 18px -12px #0007;
+    /* torn bottom edge */
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px repeat-x; }
+  .receipt p { margin: 0; }
+  .r-head { font-size: 13px; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+  .r-rule { font-size: 11px; color: #999; text-align: center; margin: 6px 0 !important; overflow: hidden; white-space: nowrap; }
+  .receipt ol { margin: 0; padding-left: 18px; font-size: 12px; display: grid; gap: 6px; }
+  .r-name { display: block; font-weight: 700; }
+  .r-name a { text-decoration: underline; }
+  .r-meta { display: block; color: #777; font-size: 11px; }
+  .r-soon { font-size: 12px; text-align: center; color: #777; padding: 6px 0; }
+  .r-foot { font-size: 10px; text-align: center; color: #777; }
   .panda-spot { position: absolute; width: 130px; text-align: center; font-family: var(--hand); font-size: 17px; color: var(--muted); }
   .panda-spot svg { width: 70px; }
 
   .vinyl .record { width: 190px; height: 190px; border-radius: 50%; background: repeating-radial-gradient(#111 0 2px, #1c1c1c 2px 4px); display: grid; place-items: center; box-shadow: 0 14px 22px -10px #0008; animation: spin 6s linear infinite; animation-play-state: paused; }
-  .vinyl:hover .record { animation-play-state: running; }
+  .vinyl:hover .record, :global(html.record-playing) .vinyl .record { animation-play-state: running; }
+  .vinyl[data-record-toggle] { cursor: pointer; }
   .vinyl .label { width: 70px; height: 70px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; text-align: center; font: 600 10px/1.1 var(--mono); }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -245,12 +254,6 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
   .wax { width: 54px; height: 80px; background: linear-gradient(90deg, #efe6d3, #fffaf0 40%, #e3d8c2); border-radius: 6px 6px 4px 4px; box-shadow: 0 12px 16px -10px #0006; }
   :global(body.dark) .flame { opacity: 0; box-shadow: none; }
 
-  .sudoku { background: #fffdf7; color: #111; padding: 14px; box-shadow: 0 14px 22px -14px #0007; width: 210px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 0 6px; border: 2px solid #111; }
-  .grid :global(.cell) { aspect-ratio: 1; border: 1px solid #ccc; background: none; font: 500 20px var(--mono); color: #2a5fb0; cursor: pointer; }
-  .grid :global(.cell.given) { color: #111; font-weight: 700; cursor: default; }
-  .grid :global(.cell:nth-child(4n+2)) { border-right: 2px solid #111; }
-  .grid :global(.cell:nth-child(n+5):nth-child(-n+8)) { border-bottom: 2px solid #111; }
 
   .books { display: block; width: 260px; height: 220px; }
   .books img { position: absolute; width: 110px; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px 5px 5px 2px; transform: rotate(var(--r)); box-shadow: 0 12px 20px -10px #0008; transition: transform .3s; }
@@ -261,10 +264,6 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
   .polaroid { display: block; background: #fbfaf6; color: #111; padding: 10px 10px 4px; width: 170px; box-shadow: 0 14px 22px -12px #0008; text-align: center; }
   .ph { height: 150px; background: linear-gradient(160deg, #3b2c22, #7a5a3c 50%, #2a201a); display: grid; place-items: center; color: #f5e9d4; font: 11px var(--mono); }
 
-  .keys { display: flex; flex-wrap: wrap; width: 230px; background: #1d1b18; padding: 8px 8px 0; border-radius: 6px; box-shadow: 0 12px 18px -10px #0008; }
-  .keys .k { position: relative; width: 21px; height: 70px; background: #fffef8; margin-right: 0.4px; border-radius: 0 0 3px 3px; }
-  .keys .k.has-black::before { content: ''; position: absolute; left: -6px; width: 12px; height: 42px; background: #111; border-radius: 0 0 2px 2px; z-index: 1; }
-  .keys .cap { width: 100%; color: #bbb; margin: 6px 0; }
 
   .lang { background: #111; color: #f4f0e6; padding: 18px 22px; min-width: 190px; text-align: center; cursor: pointer; box-shadow: 0 14px 22px -12px #0008; }
   .lang .w { display: block; font-family: var(--serif); font-size: 44px; line-height: 1.1; }
@@ -282,8 +281,8 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
   :global(body.dark) .desk::after { content: ''; position: absolute; left: 89%; top: 60%; width: 900px; height: 900px; margin: -450px; background: radial-gradient(#ffb22e1f, transparent 60%); pointer-events: none; }
 
   :global(body.tidy) .desk { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; padding: 20px 28px; align-items: start; }
-  :global(body.tidy) .obj { position: static; transform: none; cursor: default; }
-  :global(body.tidy) .note, :global(body.tidy) .sudoku, :global(body.tidy) .polaroid, :global(body.tidy) .bugs { width: auto; }
+  :global(body.tidy .desk .obj) { position: static; transform: none; cursor: default; }
+  :global(body.tidy) .note, :global(body.tidy .sudoku-card), :global(body.tidy) .polaroid, :global(body.tidy) .bugs { width: auto; }
   :global(body.tidy) .panda-spot { display: none; }
   :global(body.tidy) .books { position: relative; }
   :global(body.tidy) .folders { flex-wrap: wrap; grid-column: 1 / -1; }

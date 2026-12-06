@@ -3,7 +3,7 @@
 // 1. click the tiny, faint panda face in the footer
 // 2. type "panda" anywhere on the site
 ---
-<div class="panda-peek" aria-hidden="true">
+<div class="panda-peek" aria-hidden="true" transition:persist="panda">
   <div class="bubble">You found me! Panda is my nickname.</div>
   <svg viewBox="0 0 120 100" class="panda-svg">
     <circle cx="26" cy="24" r="16" fill="#151515" />
@@ -30,7 +30,8 @@
     clearTimeout(timer);
     timer = window.setTimeout(() => peek.classList.remove('up'), 4500);
   };
-  document.querySelectorAll('[data-panda]').forEach((el) => el.addEventListener('click', show));
+  // Works for footer buttons on every page, including ones swapped in later.
+  document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-panda]')) show(); });
   let typed = '';
   window.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;

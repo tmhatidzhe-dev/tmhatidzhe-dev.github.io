@@ -30,8 +30,23 @@ export const profile = {
     { t: 'sudoku, candles, vinyl', bg: '#c8b6f0', c: '#111', hand: true },
     { t: 'books', bg: '#ffffff', c: '#111' },
   ],
-  nowPlaying: '', // what's on the turntable, e.g. 'Kind of Blue · Miles Davis'
 };
+
+// ---------- Recent favourite coffee places (the receipt next to the cup) ----------
+// e.g. { name: 'Café name', city: 'Sofia', note: 'flat white' }
+export const coffeeSpots: { name: string; city?: string; note?: string; link?: string }[] = [];
+
+// ---------- The record on the turntable ----------
+// Change this whenever you like. Use ONE source:
+//   spotify: an album, playlist or track link from Spotify (Share → Copy link)
+//   audio:   your own recording, put the file in public/music/ and write '/music/name.mp3'
+// Never upload commercial music files: that's copyright infringement on a public site.
+export const record: { title: string; artist: string; spotify?: string; audio?: string; note?: string } = {
+  title: '',
+  artist: '',
+};
+// The text shown for the record, or '' when the turntable is empty.
+export const nowPlaying = record.title ? `${record.title}${record.artist ? ' · ' + record.artist : ''}` : '';
 
 // ---------- The 2027 experiment board: one piece per month ----------
 // status: 'planned' | 'running' | 'shipped'. Months without an entry show "coming soon".
