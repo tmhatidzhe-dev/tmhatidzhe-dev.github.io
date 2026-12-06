@@ -42,8 +42,9 @@ export const coffeeSpots: { name: string; city?: string; note?: string; link?: s
 //   audio:   your own recording, put the file in public/music/ and write '/music/name.mp3'
 // Never upload commercial music files: that's copyright infringement on a public site.
 export const record: { title: string; artist: string; spotify?: string; audio?: string; note?: string } = {
-  title: '',
-  artist: '',
+  title: 'Pain (Remastered)',
+  artist: 'Blackfield',
+  spotify: 'https://open.spotify.com/track/3MXYltiR2do7QZm5vIpIxH',
 };
 // The text shown for the record, or '' when the turntable is empty.
 export const nowPlaying = record.title ? `${record.title}${record.artist ? ' · ' + record.artist : ''}` : '';
