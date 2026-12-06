@@ -24,151 +24,169 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 <Base wide>
   <button slot="header-extra" class="tidy-btn" aria-pressed="false">tidy up my desk</button>
 
-  <div class="table">
-  <section class="desk" id="desk" aria-label="Hati's desk">
-    <div class="obj note yellow" style="left:33%;top:7%;--r:-3deg" data-drag>
-      <span class="small">hi, I'm {me.name} —</span>
-      <p class="big">{me.role.toLowerCase()}, running 2027 as my <mark>MVP year.</mark></p>
-      <span class="small mono">small experiments · shipped fast · learned in public</span>
-    </div>
-
-    <div class="obj note lilac" style="left:6%;top:6%;--r:4deg" data-drag>
-      <span class="small mono">thinking about</span>
-      <ul>{profile.thinking.map((t) => <li>{t}</li>)}</ul>
-    </div>
-
-    <div class="obj note green" style="left:62%;top:30%;--r:-2deg" data-drag>
-      <span class="small mono">fair warning</span>
-      <p>I probably know someone in your field. Or I know someone who does.</p>
-      {me.email ? <a class="ask" href={`mailto:${me.email}?subject=An%20intro`}>ask me for an intro →</a> : <span class="small mono">intros: contact details coming soon</span>}
-    </div>
-
-    <div class="obj bugs" style="left:63%;top:5%;--r:2deg" data-drag>
-      <span class="mono lbl">known bugs</span>
-      <ul>{profile.knownBugs.map((b) => <li>{b}</li>)}</ul>
-    </div>
-
-    <div class="panda-spot" style="left:8%;top:63%" aria-hidden="true">
-      <svg viewBox="0 0 60 50"><circle cx="13" cy="12" r="8" fill="#151515"/><circle cx="47" cy="12" r="8" fill="#151515"/><ellipse cx="30" cy="29" rx="22" ry="19" fill="#fff"/><ellipse cx="21" cy="27" rx="5" ry="7" fill="#151515" transform="rotate(-20 21 27)"/><ellipse cx="39" cy="27" rx="5" ry="7" fill="#151515" transform="rotate(20 39 27)"/><circle cx="22" cy="26" r="1.8" fill="#fff"/><circle cx="38" cy="26" r="1.8" fill="#fff"/><ellipse cx="30" cy="35" rx="3.5" ry="2.5" fill="#151515"/></svg>
-      <span>you found me. panda's my nickname.</span>
-    </div>
-    <div class="obj cup" style="left:6%;top:60%" data-drag title="coffee. always.">
-      <svg viewBox="0 0 140 140" aria-hidden="true">
-        <circle cx="70" cy="70" r="60" fill="#f4efe6" stroke="#d8cfbf" stroke-width="3"/>
-        <circle cx="70" cy="70" r="46" fill="#5a3825"/>
-        <path d="M50 66 q20 -18 40 0" stroke="#c99a6b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-        <path d="M70 58 q6 8 0 16 q-6 -8 0 -16" fill="#c99a6b" opacity=".8"/>
-        <path d="M128 60 q22 10 0 22" stroke="#d8cfbf" stroke-width="9" fill="none"/>
-      </svg>
-      <span class="cap mono">cup no. <b id="cups">1</b> today · click for another</span>
-    </div>
-
-    <div class="obj receipt" style="left:2%;top:33%;--r:-3deg" data-drag>
-      <p class="r-head mono">recent fave<br />coffee spots</p>
-      <p class="r-rule mono">- - - - - - - - - - - -</p>
-      {coffeeSpots.length > 0 ? (
-        <ol class="mono">
-          {coffeeSpots.map((c) => (
-            <li>
-              <span class="r-name">{c.link ? <a href={c.link} target="_blank" rel="noopener">{c.name}</a> : c.name}</span>
-              {(c.city || c.note) && <span class="r-meta">{[c.city, c.note].filter(Boolean).join(' · ')}</span>}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p class="r-soon mono">coming soon</p>
-      )}
-      <p class="r-rule mono">- - - - - - - - - - - -</p>
-      <p class="r-foot mono">total: too many cups<br />thank you, come again</p>
-    </div>
-
-    <div class="obj turntable" style="left:41%;top:49%" data-drag data-record-toggle={nowPlaying ? '' : undefined} title={nowPlaying ? 'Click to play or pause' : undefined}>
-      <div class="plinth">
-        <div class="platter">
-          <div class="record">
-            <div class="label"><span>{record.artist || 'side A'}</span></div>
+  <!-- THE WALL: whiteboard (left) and pinboard (right) -->
+  <section class="wall" aria-label="Hati's wall">
+    <div class="boards">
+      <div class="whiteboard" aria-label="The 2027 experiments whiteboard">
+        <div class="wb-surface">
+          <h2 class="marker blk wb-title">2027 · <span class="red">the MVP year</span></h2>
+          <p class="marker blue wb-sub">12 experiments, one a month. shipped: {shipped}/12{shipped === 0 && ' (yet!)'}</p>
+          <div class="wb-grid">
+            {board.map(({ m, e }, i) => (
+              <div class={`wb-cell ${e ? e.status : 'open'}`}>
+                <span class="marker red wb-m">{m}</span>
+                {e ? (
+                  <span class="marker blue wb-e">
+                    {e.link ? <a href={e.link}>{e.title}</a> : e.title}
+                    <span class={`wb-mark ${e.status}`}>{e.status === 'shipped' ? '✓ shipped' : e.status === 'running' ? '↻ running' : '○ planned'}</span>
+                  </span>
+                ) : i === firstOpen ? (
+                  <span class="wb-sticky marker">experiment #1 starts here<i class="magnet m-red"></i></span>
+                ) : (
+                  <span class="marker faint wb-e">?</span>
+                )}
+              </div>
+            ))}
           </div>
-          <span class="spindle"></span>
+          <i class="magnet m-blue" style="right:22px;top:18px"></i>
+          <i class="magnet m-yellow" style="right:52px;top:26px"></i>
         </div>
-        <div class="arm" aria-hidden="true">
-          <span class="rod"></span><span class="head"></span>
+        <div class="tray" aria-hidden="true">
+          <span class="pen p-blk"></span><span class="pen p-blue"></span><span class="pen p-red"></span><span class="eraser"></span>
         </div>
-        <span class="pivot" aria-hidden="true"></span>
-        <span class="weight" aria-hidden="true"></span>
-        <span class="led" aria-hidden="true"></span>
-        <span class="speed mono" aria-hidden="true">33 · 45</span>
-        <span class="knob" aria-hidden="true"></span>
       </div>
-      <span class="cap mono">{nowPlaying ? <>now spinning: {nowPlaying} · click to play</> : 'turntable empty · coming soon'}</span>
+
+      <div class="pinboard" aria-label="Hati's pinboard">
+        <div class="cork">
+          <div class="pinned note yellow" style="left:3%;top:5%;--r:-2deg" data-drag>
+            <i class="pin pin-red"></i>
+            <span class="small">hi, I'm {me.name} —</span>
+            <p class="big">{me.role.toLowerCase()}, running 2027 as my <mark>MVP year.</mark></p>
+            <span class="small mono">small experiments · shipped fast · learned in public</span>
+          </div>
+          <div class="pinned note lilac" style="left:47%;top:4%;--r:3deg" data-drag>
+            <i class="pin pin-yellow"></i>
+            <span class="small mono">thinking about</span>
+            <ul>{profile.thinking.map((t) => <li>{t}</li>)}</ul>
+          </div>
+          <a class="pinned polaroid" style="left:77%;top:3%;--r:6deg" href="/odds-and-ends#film" data-drag>
+            <i class="pin pin-blue"></i>
+            <div class="ph"><span>still developing</span></div>
+            <span class="hand">film photos, soon</span>
+          </a>
+          <div class="pinned bugs" style="left:4%;top:56%;--r:2deg" data-drag>
+            <i class="pin pin-yellow"></i>
+            <span class="mono lbl">known bugs</span>
+            <ul>{profile.knownBugs.map((b) => <li>{b}</li>)}</ul>
+          </div>
+          <div class="pinned note green" style="left:40%;top:52%;--r:-2deg" data-drag>
+            <i class="pin pin-red"></i>
+            <span class="small mono">fair warning</span>
+            <p>I probably know someone in your field. Or I know someone who does.</p>
+            {me.email ? <a class="ask" href={`mailto:${me.email}?subject=An%20intro`}>ask me for an intro →</a> : <span class="small mono">intros: contact details coming soon</span>}
+          </div>
+          <div class="pinned receipt" style="left:74%;top:46%;--r:-3deg" data-drag>
+            <i class="pin pin-blue"></i>
+            <p class="r-head mono">recent fave<br />coffee spots</p>
+            <p class="r-rule mono">- - - - - - - - - - - -</p>
+            {coffeeSpots.length > 0 ? (
+              <ol class="mono">
+                {coffeeSpots.map((c) => (
+                  <li>
+                    <span class="r-name">{c.link ? <a href={c.link} target="_blank" rel="noopener">{c.name}</a> : c.name}</span>
+                    {(c.city || c.note) && <span class="r-meta">{[c.city, c.note].filter(Boolean).join(' · ')}</span>}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p class="r-soon mono">coming soon</p>
+            )}
+            <p class="r-rule mono">- - - - - - - - - - - -</p>
+            <p class="r-foot mono">total: too many cups<br />thank you, come again</p>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="obj candle" style="left:89%;top:55%" data-drag>
-      <button class="flame-btn" aria-label="Blow out the candle (turns the lights down)"><span class="flame"></span></button>
-      <div class="wax"></div>
-      <span class="cap mono">blow it out</span>
-    </div>
-
-    <Sudoku style="left:67%;top:56%;--r:2deg" />
-
-    {covers.length > 0 && (
-      <a class="obj books" style="left:20%;top:66%" href="/bookshelf" data-drag>
-        {covers.map((c, i) => <img src={c.src} alt={c.title} style={`--r:${[-8, 3, 10][i]}deg`} />)}
-        <span class="cap mono">reading now →</span>
-      </a>
-    )}
-
-    <a class="obj polaroid" style="left:84%;top:13%;--r:6deg" href="/odds-and-ends#film" data-drag>
-      <div class="ph"><span>still developing</span></div>
-      <span class="hand">film photos, soon</span>
-    </a>
-
-
-    <div class="obj lang" style="left:20%;top:40%;--r:-6deg" data-drag>
-      <span class="w" id="hello">hello</span>
-      <span class="small mono">language geek · click me</span>
-    </div>
-
-    <nav class="obj folders" style="left:2%;top:89%" data-drag aria-label="Sections">
-      {folders.map((f) => (
-        <a href={f.href} class="folder"><span class="f" style={`--c:${f.c}`}></span><span class="fn mono">{f.n}</span></a>
-      ))}
-    </nav>
   </section>
-  <p class="hint mono">drag things around. it's my desk, it's always like this.</p>
+
+  <!-- THE TABLE, in perspective -->
+  <div class="table">
+    <div class="surface">
+      <section class="desk" id="desk" aria-label="Hati's desk">
+        <div class="panda-spot" style="left:9%;top:17%" aria-hidden="true">
+          <svg viewBox="0 0 60 50"><circle cx="13" cy="12" r="8" fill="#151515"/><circle cx="47" cy="12" r="8" fill="#151515"/><ellipse cx="30" cy="29" rx="22" ry="19" fill="#fff"/><ellipse cx="21" cy="27" rx="5" ry="7" fill="#151515" transform="rotate(-20 21 27)"/><ellipse cx="39" cy="27" rx="5" ry="7" fill="#151515" transform="rotate(20 39 27)"/><circle cx="22" cy="26" r="1.8" fill="#fff"/><circle cx="38" cy="26" r="1.8" fill="#fff"/><ellipse cx="30" cy="35" rx="3.5" ry="2.5" fill="#151515"/></svg>
+          <span>you found me. panda's my nickname.</span>
+        </div>
+        <div class="obj cup" style="left:7%;top:13%" data-drag title="coffee. always.">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="60" fill="#f4efe6" stroke="#d8cfbf" stroke-width="3"/>
+            <circle cx="70" cy="70" r="46" fill="#5a3825"/>
+            <path d="M50 66 q20 -18 40 0" stroke="#c99a6b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+            <path d="M70 58 q6 8 0 16 q-6 -8 0 -16" fill="#c99a6b" opacity=".8"/>
+            <path d="M128 60 q22 10 0 22" stroke="#d8cfbf" stroke-width="9" fill="none"/>
+          </svg>
+          <span class="cap mono">cup no. <b id="cups">1</b> today · click for another</span>
+        </div>
+
+        <div class="obj lang" style="left:20%;top:10%;--r:-6deg" data-drag>
+          <span class="w" id="hello">hello</span>
+          <span class="small mono">language geek · click me</span>
+        </div>
+
+        <div class="obj turntable" style="left:40%;top:8%" data-drag data-record-toggle={nowPlaying ? '' : undefined} title={nowPlaying ? 'Click to play or pause' : undefined}>
+          <div class="plinth">
+            <div class="platter">
+              <div class="record">
+                <div class="label"><span>{record.artist || 'side A'}</span></div>
+              </div>
+              <span class="spindle"></span>
+            </div>
+            <div class="arm" aria-hidden="true"><span class="rod"></span><span class="head"></span></div>
+            <span class="pivot" aria-hidden="true"></span>
+            <span class="weight" aria-hidden="true"></span>
+            <span class="led" aria-hidden="true"></span>
+            <span class="speed mono" aria-hidden="true">33 · 45</span>
+            <span class="knob" aria-hidden="true"></span>
+          </div>
+          <span class="cap mono">{nowPlaying ? <>now spinning: {nowPlaying} · click to play</> : 'turntable empty · coming soon'}</span>
+        </div>
+
+        <Sudoku style="left:66%;top:6%;--r:2deg" />
+
+        <div class="obj candle" style="left:88%;top:16%" data-drag>
+          <button class="flame-btn" aria-label="Blow out the candle (turns the lights down)"><span class="flame"></span></button>
+          <div class="wax"></div>
+          <span class="cap mono">blow it out</span>
+        </div>
+
+        {covers.length > 0 && (
+          <a class="obj books" style="left:19%;top:52%" href="/bookshelf" data-drag>
+            {covers.map((c, i) => <img src={c.src} alt={c.title} style={`--r:${[-8, 3, 10][i]}deg`} />)}
+            <span class="cap mono">reading now →</span>
+          </a>
+        )}
+
+        <nav class="obj folders" style="left:47%;top:72%" data-drag aria-label="Sections">
+          {folders.map((f) => (
+            <a href={f.href} class="folder"><span class="f" style={`--c:${f.c}`}></span><span class="fn mono">{f.n}</span></a>
+          ))}
+        </nav>
+      </section>
+    </div>
+    <p class="hint mono">drag things around. it's my desk, it's always like this.</p>
   </div>
   <div class="table-edge" aria-hidden="true"></div>
-
-  <section class="board-wrap">
-    <div class="board-head">
-      <h2>the 2027 <em>experiment board</em></h2>
-      <p class="mono">12 months · 12 experiments · {shipped} shipped{shipped === 0 && ' (yet)'}</p>
-    </div>
-    <div class="puzzle">
-      {board.map(({ m, e }, i) => (
-        <div class={`piece ${e ? `has ${e.status}` : ''} ${i === firstOpen && !e ? 'next' : ''}`}>
-          <span class="mono m">{m} '27</span>
-          {e ? (
-            <span class="exp">
-              {e.link ? <a href={e.link}>{e.title}</a> : e.title}
-              <span class="mono st">{e.status}</span>
-            </span>
-          ) : (
-            <span class="exp soon">{i === firstOpen ? 'experiment starts here' : 'coming soon'}</span>
-          )}
-        </div>
-      ))}
-    </div>
-  </section>
 </Base>
 
 <script define:vars={{ hellos }}>
-  const desk = document.getElementById('desk');
   let z = 10;
-  desk.querySelectorAll('[data-drag]').forEach((el) => {
+  const TILT = Math.cos((28 * Math.PI) / 180);
+  document.querySelectorAll('.desk [data-drag], .cork [data-drag]').forEach((el) => {
+    const onDesk = !!el.closest('.desk');
     let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
     el.addEventListener('pointerdown', (e) => {
       if (document.body.classList.contains('tidy')) return;
-      if (e.target.closest('button, .cell')) return;
+      if (e.target.closest('button, .cell, .pin')) return;
       moved = false; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop;
       el.setPointerCapture(e.pointerId); el.style.zIndex = String(++z); el.classList.add('lift');
     });
@@ -176,7 +194,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       if (!el.hasPointerCapture(e.pointerId)) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
-      el.style.left = ox + dx + 'px'; el.style.top = oy + dy + 'px';
+      el.style.left = ox + dx + 'px'; el.style.top = oy + (onDesk ? dy / TILT : dy) + 'px';
     });
     el.addEventListener('pointerup', (e) => { el.releasePointerCapture(e.pointerId); el.classList.remove('lift'); });
     el.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -219,7 +237,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 </style>
 
 <style>
-  .desk { position: relative; height: 900px; max-width: 1280px; margin: 0 auto; }
+  .desk { position: relative; height: 560px; max-width: 1280px; margin: 0 auto; transform-style: preserve-3d; }
   :global(.desk .obj) { position: absolute; transform: rotate(var(--r, 0deg)); cursor: grab; user-select: none; touch-action: none; transition: transform .2s; text-decoration: none; color: inherit; }
   :global(.desk .obj.lift) { cursor: grabbing; transform: rotate(0deg) scale(1.03); }
   .cap { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; text-align: center; }
@@ -260,9 +278,76 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
   .panda-spot svg { width: 70px; }
 
 
-  /* the wooden table */
-  .table {
-    position: relative;
+  /* ---------- THE WALL ---------- */
+  .wall {
+    position: relative; padding: 44px 28px 0;
+    background-color: #ebe5d8;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%, rgba(80,60,40,.12)), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23p)'/></svg>");
+  }
+  .boards { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 41fr 59fr; gap: 36px; align-items: end; perspective: 1600px; }
+
+  /* whiteboard */
+  .whiteboard { transform: rotateY(7deg); transform-origin: left center; transform-style: preserve-3d; }
+  .wb-surface {
+    position: relative; height: 560px; padding: 26px 30px; border-radius: 4px;
+    border: 12px solid #cfd3d6; border-color: #e4e7e9 #b9bec2 #a9aeb2 #d6dadd;
+    background: linear-gradient(135deg, #ffffff, #f2f4f3 45%, #fbfcfb 60%, #eceeec);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), inset 0 2px 6px rgba(0,0,0,.08), 0 30px 40px -18px rgba(40,25,10,.55), 0 6px 10px rgba(40,25,10,.18);
+    overflow: hidden;
+  }
+  .wb-surface::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.85) 45%, transparent 55%), radial-gradient(ellipse at 20% 80%, rgba(120,130,140,.06), transparent 50%); }
+  .marker { font-family: var(--hand); line-height: 1.05; }
+  .blk { color: #1d2433; } .blue { color: #1f4fbf; } .red { color: #c8321e; } .faint { color: #b9bec4; }
+  .wb-title { font-size: 44px; font-weight: 700; margin: 0; transform: rotate(-1.5deg); }
+  .wb-sub { font-size: 22px; margin: 2px 0 16px; transform: rotate(-.6deg); }
+  .wb-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2.5px solid #1d2433; border-left: 2.5px solid #1d2433; transform: rotate(.4deg); }
+  .wb-cell { position: relative; min-height: 112px; padding: 6px 8px; border-right: 2.5px solid #1d2433; border-bottom: 2.5px solid #1d2433; display: flex; flex-direction: column; gap: 2px; }
+  .wb-cell:nth-child(2n) { border-right-width: 2px; } .wb-cell:nth-child(3n) { border-bottom-width: 3px; }
+  .wb-m { font-size: 24px; font-weight: 700; }
+  .wb-e { font-size: 20px; }
+  .wb-e a { color: inherit; }
+  .wb-mark { display: block; font-size: 17px; }
+  .wb-mark.shipped { color: #1f8a3b; } .wb-mark.running { color: #1f4fbf; } .wb-mark.planned { color: #7a7f86; }
+  .wb-sticky { position: relative; margin-top: 4px; background: #f7e15a; color: #222; font-size: 18px; padding: 8px 8px 10px; transform: rotate(-4deg); box-shadow: 0 8px 10px -6px rgba(0,0,0,.45); }
+  .magnet { position: absolute; width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 3px 4px rgba(0,0,0,.4), inset -2px -3px 4px rgba(0,0,0,.25), inset 2px 2px 3px rgba(255,255,255,.6); }
+  .wb-sticky .magnet { top: -8px; left: 50%; margin-left: -9px; }
+  .m-red { background: #d63a2a; } .m-blue { background: #2a6fd6; } .m-yellow { background: #f2c230; }
+  .tray { position: relative; height: 16px; margin: 0 8px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #d9dcdf, #9ea3a8); box-shadow: 0 10px 14px -6px rgba(40,25,10,.5); }
+  .pen { position: absolute; top: -7px; width: 70px; height: 11px; border-radius: 6px; background: #f4f4f4; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+  .pen::after { content: ''; position: absolute; right: -2px; top: -1px; width: 22px; height: 13px; border-radius: 4px 6px 6px 4px; background: var(--pc); }
+  .p-blk { left: 30px; --pc: #1d2433; } .p-blue { left: 110px; --pc: #1f4fbf; } .p-red { left: 190px; --pc: #c8321e; }
+  .eraser { position: absolute; right: 30px; top: -16px; width: 74px; height: 22px; border-radius: 4px; background: linear-gradient(180deg, #2b2b2b 0 55%, #7a7a7a 55%); box-shadow: 0 3px 4px rgba(0,0,0,.4); }
+
+  /* pinboard */
+  .pinboard { transform: rotateY(-5deg); transform-origin: right center; }
+  .cork {
+    position: relative; height: 600px; border-radius: 4px;
+    border: 16px solid #8a5a2e; border-color: #a06a38 #74461f #5f3816 #8f5c2e;
+    background-color: #c5935a;
+    background-image: radial-gradient(ellipse at 30% 20%, rgba(255,230,190,.25), transparent 60%), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='11'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0 0.08  2.2 0 0 0 -0.95'/></filter><rect width='100%25' height='100%25' filter='url(%23c)'/></svg>");
+    box-shadow: inset 0 3px 10px rgba(40,20,5,.45), 0 30px 40px -18px rgba(40,25,10,.6), 0 6px 10px rgba(40,25,10,.2);
+  }
+  .pinned { position: absolute; transform: rotate(var(--r, 0deg)); cursor: grab; user-select: none; touch-action: none; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .pinned.lift { cursor: grabbing; transform: rotate(0deg) scale(1.04); z-index: 50; }
+  .pinned.note, .pinned.bugs, .pinned.receipt, .pinned.polaroid { box-shadow: 0 2px 2px rgba(0,0,0,.15), 6px 14px 18px -8px rgba(40,20,5,.55); }
+  .pinned.note.yellow { width: 280px; }
+  .pinned.note .big { font-size: 32px; }
+  .pinned.note.lilac { width: 220px; } .pinned.note.green { width: 230px; } .pinned.bugs { width: 230px; }
+  .pinned.polaroid { width: 150px; } .pinned.polaroid .ph { height: 125px; }
+  .pinned.receipt { width: 170px; }
+  .pin { position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; z-index: 3; cursor: default;
+    box-shadow: inset -3px -4px 5px rgba(0,0,0,.35), inset 2px 2px 3px rgba(255,255,255,.7), 3px 5px 4px rgba(0,0,0,.35); }
+  .pin::after { content: ''; position: absolute; left: 9px; top: 12px; width: 10px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.35); filter: blur(1.5px); transform: rotate(35deg); }
+  .pin-red { background: radial-gradient(circle at 35% 30%, #ff8a7a, #d42a1a 55%, #8a1208); }
+  .pin-yellow { background: radial-gradient(circle at 35% 30%, #fff3a0, #f0c21a 55%, #a07c06); }
+  .pin-blue { background: radial-gradient(circle at 35% 30%, #a8cbff, #2a6fd6 55%, #123f86); }
+  .receipt .pin { top: 4px; }
+
+  /* ---------- THE TABLE, in perspective ---------- */
+  .table { position: relative; perspective: 1500px; perspective-origin: 50% -30%; background: #ebe5d8; padding-bottom: 6px; }
+  .surface {
+    position: relative; transform: rotateX(28deg); transform-origin: 50% 100%; transform-style: preserve-3d;
+    padding: 46px 28px 30px;
     background-color: #a8723f;
     background-image:
       radial-gradient(ellipse 70% 60% at 50% 35%, rgba(255, 226, 180, .28), transparent 70%),
@@ -270,13 +355,14 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.003 0.11' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.22  0 0 0 0 0.11  0 0 0 0 0.04  1.6 0 0 0 -0.55'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>"),
       linear-gradient(180deg, #b27b45, #9b6436);
     background-size: auto, auto, 900px 600px, auto;
-    box-shadow: inset 0 18px 30px -18px rgba(0, 0, 0, .45);
-    padding-bottom: 24px;
+    box-shadow: inset 0 26px 30px -20px rgba(0, 0, 0, .5);
   }
   .table-edge { height: 26px; background: linear-gradient(180deg, #7d4c24, #5a3417 60%, #3a210e); box-shadow: 0 18px 28px -14px rgba(0, 0, 0, .55); }
-  .table .cap, .table .hint, .table .panda-spot { color: rgba(255, 246, 230, .9); text-shadow: 0 1px 2px rgba(40, 18, 4, .6); }
-  .table .hint { margin: 0; padding-top: 6px; }
-  :global(body.dark) .table { filter: brightness(.55) saturate(.9); }
+  .table .cap, .table .panda-spot { color: rgba(255, 246, 230, .92); text-shadow: 0 1px 2px rgba(40, 18, 4, .6); }
+  .table .hint { margin: 0; padding: 8px 0 4px; color: var(--muted); }
+  /* things that stand up on the table */
+  :global(.desk .obj.candle) { transform: rotateX(-28deg); transform-origin: 50% 100%; }
+  :global(body.dark) .surface, :global(body.dark) .wall { filter: brightness(.5) saturate(.9); }
 
   /* the turntable */
   .turntable { width: 290px; }
@@ -353,43 +439,23 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 
   .hint { text-align: center; font-size: 12px; }
 
-  :global(body.dark) .desk::after { content: ''; position: absolute; left: 89%; top: 60%; width: 900px; height: 900px; margin: -450px; background: radial-gradient(#ffb22e1f, transparent 60%); pointer-events: none; }
+  :global(body.dark) .desk::after { content: ''; position: absolute; left: 90%; top: 25%; width: 900px; height: 900px; margin: -450px; background: radial-gradient(#ffb22e1f, transparent 60%); pointer-events: none; }
 
-  :global(body.tidy) .desk { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; padding: 20px 28px; align-items: start; }
+  /* tidy mode (and phones): everything flat and readable */
+  :global(body.tidy) .boards { grid-template-columns: 1fr; perspective: none; }
+  :global(body.tidy) .whiteboard, :global(body.tidy) .pinboard { transform: none; }
+  :global(body.tidy) .wb-surface { height: auto; }
+  :global(body.tidy) .cork { height: auto; display: flex; flex-wrap: wrap; gap: 26px; padding: 26px; align-items: flex-start; }
+  :global(body.tidy) .pinned { position: relative; left: auto !important; top: auto !important; transform: none; cursor: default; }
+  :global(body.tidy) .surface { transform: none; }
+  :global(body.tidy) .desk { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; padding: 10px 0; align-items: start; }
   :global(body.tidy .desk .obj) { position: static; transform: none; cursor: default; }
-  :global(body.tidy) .note, :global(body.tidy .sudoku-card), :global(body.tidy) .polaroid, :global(body.tidy) .bugs { width: auto; }
+  :global(body.tidy .sudoku-card) { width: auto; }
   :global(body.tidy) .panda-spot { display: none; }
   :global(body.tidy) .books { position: relative; }
   :global(body.tidy) .folders { flex-wrap: wrap; grid-column: 1 / -1; }
   :global(body.tidy) .hint { display: none; }
 
-  /* experiment board */
-  .board-wrap { max-width: 1120px; margin: 70px auto 0; padding: 0 28px; position: relative; }
-  .board-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
-  .board-head h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 800; letter-spacing: -0.04em; margin: 0; line-height: 1; }
-  .board-head em { font-family: var(--serif); font-weight: 400; }
-  .board-head p { font-size: 12px; margin: 0; color: var(--muted); }
-  .puzzle { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 26px; border: 2px solid var(--ink); }
-  .piece { position: relative; aspect-ratio: 1; border-right: 1.5px solid #0003; border-bottom: 1.5px solid #0003; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; background: #fff; color: #111; }
-  .piece::after, .piece::before { content: ''; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: inherit; z-index: 2; }
-  .piece::after { right: -14px; top: 50%; margin-top: -13px; border-right: 1.5px solid #0003; }
-  .piece::before { bottom: -14px; left: 50%; margin-left: -13px; border-bottom: 1.5px solid #0003; }
-  .piece:nth-child(6n)::after { display: none; }
-  .piece:nth-child(n+7)::before { display: none; }
-  .piece .m { font-size: 11px; color: #777; }
-  .exp { font-size: 15px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; position: relative; z-index: 3; }
-  .exp.soon { color: #999; font-weight: 400; font-size: 14px; }
-  .st { font-size: 10px; text-transform: uppercase; color: var(--accent-text); font-weight: 500; }
-  .piece.next, .piece.shipped { background: var(--accent); }
-  .piece.next .exp { color: #111; font-weight: 700; }
-  .piece.running { background: #fff7c9; }
-
   @media (prefers-reduced-motion: reduce) { .record, .flame { animation: none !important; } }
-  @media (max-width: 860px) {
-    .puzzle { grid-template-columns: repeat(3, 1fr); }
-    .piece:nth-child(6n)::after { display: block; }
-    .piece:nth-child(3n)::after { display: none; }
-    .piece:nth-child(n+7)::before { display: block; }
-    .piece:nth-child(n+10)::before { display: none; }
-  }
+  @media (max-width: 860px) { .wb-grid { grid-template-columns: repeat(3, 1fr); } .wb-title { font-size: 34px; } }
 </style>
