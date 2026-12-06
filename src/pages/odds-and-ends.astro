@@ -1,95 +1,261 @@
 ---
 import Base from '../layouts/Base.astro';
 import ComingSoon from '../components/ComingSoon.astro';
-import { odds, shelf } from '../data/site';
-const reading = shelf.filter((s) => s.status === 'reading');
+import { odds } from '../data/site';
+
 const levelDots: Record<string, number> = { native: 4, fluent: 3, conversational: 2, learning: 1 };
+const bookStatus = { reading: 'reading now', read: 'read', tbr: 'up next' } as const;
+const bookColors = ['#e9e4d6', '#4f8f6a', '#c2593f', '#3f6fc2', '#d9b44a', '#8a5cc2'];
+const tiles = [
+  { id: 'reading', title: 'Off-duty reading', hint: odds.books.length ? `${odds.books.length} on the go` : 'coming soon' },
+  { id: 'film', title: 'Film photography', hint: odds.film.photos.length ? `${odds.film.photos.length} frames` : 'photos coming soon' },
+  { id: 'skating', title: 'Rollerblading', hint: odds.skating.photos.length ? `${odds.skating.photos.length} snaps` : 'photos coming soon' },
+  { id: 'words', title: 'Languages & words', hint: odds.words.length ? `${odds.words.length} favourite words` : 'coming soon' },
+];
+const emptyFrames = 5;
+const emptySnaps = 3;
 ---
 <Base title="Odds & ends">
   <section class="page-top">
     <p class="kicker">Odds & ends</p>
     <h1 class="title">The rest of me <span class="dim">unrelated, but related</span></h1>
-    <p class="sub">The things that don't fit on a CV but explain a lot about how I think. Mostly words, and the languages they come from.</p>
+    <p class="sub">The things that don't fit on a CV but explain a lot about how I think. Pick one.</p>
   </section>
 
-  <h2 class="section-h">Languages</h2>
-  {odds.languages.length === 0 ? <ComingSoon text="Coming soon" /> : (
-    <ul class="langs">
-      {odds.languages.map((l) => (
-        <li class="panel">
-          <strong>{l.name}</strong>
-          <span class="dots" aria-hidden="true">
-            {[1, 2, 3, 4].map((n) => <i class={n <= (levelDots[l.level] ?? 1) ? 'on' : ''}></i>)}
-          </span>
-          <span class="level">{l.level}</span>
-        </li>
-      ))}
-    </ul>
-  )}
-
-  <h2 class="section-h">Words I love</h2>
-  {odds.words.length === 0 ? <ComingSoon text="Coming soon" /> : (
-    <div class="words">
-      {odds.words.map((w) => (
-        <article class="word panel">
-          <p class="w">{w.word}</p>
-          <p class="lang">{w.lang}</p>
-          <p class="meaning">{w.meaning}</p>
-        </article>
-      ))}
-    </div>
-  )}
-
-  {odds.extras.length > 0 && (
-    <>
-      <h2 class="section-h">Other things</h2>
-      <ul class="extras">
-        {odds.extras.map((e) => <li><strong>{e.title}</strong>{e.text && <span>{e.text}</span>}</li>)}
-      </ul>
-    </>
-  )}
-
-  {reading.length > 0 && (
-    <>
-      <h2 class="section-h">On my nightstand</h2>
-      <a class="nightstand panel" href="/bookshelf">
-        <span class="books">
-          {reading.map((r) => <span><em>{r.title}</em> · {r.author}</span>)}
+  <div class="tiles" role="tablist" aria-label="Odds and ends">
+    {tiles.map((t, i) => (
+      <button class="tile" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={t.id}>
+        <span class="icon" aria-hidden="true">
+          {t.id === 'reading' && (
+            <svg viewBox="0 0 48 48"><rect x="8" y="10" width="9" height="30" rx="1.5" /><rect x="19" y="6" width="8" height="34" rx="1.5" /><rect x="29" y="13" width="10" height="27" rx="1.5" transform="rotate(8 34 26)" /><line x1="4" y1="41" x2="44" y2="41" /></svg>
+          )}
+          {t.id === 'film' && (
+            <svg viewBox="0 0 48 48"><rect x="6" y="12" width="26" height="26" rx="3" /><rect x="11" y="8" width="16" height="4" rx="1" /><path d="M32 17h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8" /><line x1="35" y1="21" x2="39" y2="21" /><line x1="35" y1="25" x2="39" y2="25" /><line x1="35" y1="29" x2="39" y2="29" /></svg>
+          )}
+          {t.id === 'skating' && (
+            <svg viewBox="0 0 48 48"><path d="M14 6h10v16l12 6a4 4 0 0 1 2 3.5V34H10V10a4 4 0 0 1 4-4z" /><line x1="10" y1="34" x2="38" y2="34" /><circle cx="13" cy="40" r="3.5" /><circle cx="21" cy="40" r="3.5" /><circle cx="29" cy="40" r="3.5" /><circle cx="37" cy="40" r="3.5" /></svg>
+          )}
+          {t.id === 'words' && (
+            <svg viewBox="0 0 48 48"><path d="M6 10h28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H18l-8 7v-7H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" /><text x="11" y="25" font-size="12" font-weight="700" stroke="none">Aa</text><path d="M37 18h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-2v5l-6-5h-6" /></svg>
+          )}
         </span>
-        <span class="go">See the bookshelf →</span>
-      </a>
-    </>
-  )}
+        <span class="t-title">{t.title}</span>
+        <span class="t-hint">{t.hint}</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- Off-duty reading -->
+  <section class="tab-panel" id="panel-reading" role="tabpanel" aria-labelledby="tab-reading" data-panel="reading">
+    {odds.books.length === 0 ? <ComingSoon /> : (
+      <>
+        <div class="nightstand">
+          {odds.books.map((b, i) => (
+            <article class="book">
+              <div class="cover" style={`--c:${bookColors[i % bookColors.length]}`}>
+                <span class="c-title">{b.title}</span>
+                <span class="c-author">{b.author}</span>
+              </div>
+              <span class={`chip ${b.status === 'reading' ? 'on' : ''}`}>{bookStatus[b.status]}</span>
+              {b.note && <p class="b-note">{b.note}</p>}
+            </article>
+          ))}
+        </div>
+        <p class="aside">The more technical reads live on the <a href="/bookshelf">bookshelf</a>.</p>
+      </>
+    )}
+  </section>
+
+  <!-- Film photography -->
+  <section class="tab-panel" id="panel-film" role="tabpanel" aria-labelledby="tab-film" data-panel="film">
+    <p class="lead">{odds.film.intro}</p>
+    <div class="strip-wrap">
+      <div class="strip">
+        {odds.film.photos.length > 0
+          ? odds.film.photos.map((p, i) => (
+              <figure class="frame">
+                <a href={p.src} target="_blank" rel="noopener"><img src={p.src} alt={p.caption ?? `Film photo ${i + 1}`} loading="lazy" /></a>
+                <figcaption><span>{i + 1}A</span>{p.caption}{p.film && <em>{p.film}</em>}</figcaption>
+              </figure>
+            ))
+          : Array.from({ length: emptyFrames }, (_, i) => (
+              <figure class="frame empty">
+                <div class="blank"></div>
+                <figcaption><span>{i + 1}A</span></figcaption>
+              </figure>
+            ))}
+      </div>
+      {odds.film.photos.length === 0 && <span class="developing">still developing · photos coming soon</span>}
+    </div>
+  </section>
+
+  <!-- Rollerblading -->
+  <section class="tab-panel" id="panel-skating" role="tabpanel" aria-labelledby="tab-skating" data-panel="skating">
+    <p class="lead">{odds.skating.intro}</p>
+    <div class="snaps">
+      {odds.skating.photos.length > 0
+        ? odds.skating.photos.map((p, i) => (
+            <figure class="snap" style={`--r:${[-3, 2, -1.5, 3, -2][i % 5]}deg`}>
+              <span class="tape" aria-hidden="true"></span>
+              <img src={p.src} alt={p.caption ?? `Rollerblading photo ${i + 1}`} loading="lazy" />
+              {p.caption && <figcaption>{p.caption}</figcaption>}
+            </figure>
+          ))
+        : Array.from({ length: emptySnaps }, (_, i) => (
+            <figure class="snap empty" style={`--r:${[-3, 2, -1.5][i]}deg`}>
+              <span class="tape" aria-hidden="true"></span>
+              <div class="blank"></div>
+              <figcaption>coming soon</figcaption>
+            </figure>
+          ))}
+    </div>
+  </section>
+
+  <!-- Languages & words -->
+  <section class="tab-panel" id="panel-words" role="tabpanel" aria-labelledby="tab-words" data-panel="words">
+    <p class="lead">I'm a language geek.</p>
+    {odds.languages.length === 0 && odds.words.length === 0 ? <ComingSoon text="My languages and favourite words are coming soon" /> : (
+      <>
+        {odds.languages.length > 0 && (
+          <ul class="langs">
+            {odds.languages.map((l) => (
+              <li class="panel">
+                <strong>{l.name}</strong>
+                <span class="dots" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i class={n <= (levelDots[l.level] ?? 1) ? 'on' : ''}></i>)}</span>
+                <span class="level">{l.level}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {odds.words.length > 0 && (
+          <div class="words">
+            {odds.words.map((w) => (
+              <article class="word panel">
+                <p class="w">{w.word}</p>
+                <p class="lang">{w.lang}</p>
+                <p class="meaning">{w.meaning}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </>
+    )}
+  </section>
 
   <p class="ps">P.S. There's a panda hiding somewhere on this site.</p>
 </Base>
 
+<script>
+  // One interest at a time. Without JavaScript every panel simply shows.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const show = (id: string, focus = false) => {
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => {
+      show(t.dataset.tab!);
+      history.replaceState(null, '', `#${t.dataset.tab}`);
+    });
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) show(tabs[(i + d + tabs.length) % tabs.length].dataset.tab!, true);
+    });
+  });
+  const fromHash = location.hash.slice(1);
+  show(tabs.some((t) => t.dataset.tab === fromHash) ? fromHash : tabs[0].dataset.tab!);
+</script>
+
 <style>
-  .langs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .page-top { padding-bottom: 32px; }
+
+  /* the tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .tile {
+    font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .tile:hover { transform: translateY(-3px); border-color: #3a403b; }
+  .tile[aria-selected='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+  .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .icon svg { width: 40px; height: 40px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 10px; transition: stroke .2s, transform .3s; }
+  .icon svg text { fill: var(--muted); }
+  .tile[aria-selected='true'] .icon svg { stroke: var(--accent); transform: rotate(-6deg); }
+  .tile[aria-selected='true'] .icon svg text { fill: var(--accent); }
+  .t-title { font-weight: 600; font-size: 17px; }
+  .t-hint { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  .tab-panel { animation: fade .35s ease; min-height: 260px; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .tab-panel { animation: none; } }
+  .lead { font-size: 22px; margin: 0 0 22px; }
+  .aside { color: var(--muted); margin-top: 22px; }
+  .aside a { color: var(--accent); }
+
+  /* off-duty reading */
+  .nightstand { display: flex; gap: 28px; flex-wrap: wrap; }
+  .book { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 150px; }
+  .cover { width: 150px; aspect-ratio: 2 / 3; background: var(--c); color: #161616; border-radius: 3px 8px 8px 3px; padding: 16px 14px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 8px 0 10px -6px #0006, 0 18px 28px -16px #000; transition: transform .3s; }
+  .book:hover .cover { transform: rotate(-2deg) translateY(-4px); }
+  .c-title { font-family: var(--serif); font-size: 21px; line-height: 1.05; }
+  .c-author { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; opacity: .75; }
+  .b-note { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* film strip */
+  .strip-wrap { position: relative; }
+  .strip {
+    display: flex; gap: 10px; overflow-x: auto; padding: 26px 14px; background-color: #0a0a0a; border-radius: 4px;
+    background-image:
+      radial-gradient(ellipse 5px 4px at center, #2a2620 98%, transparent 100%),
+      radial-gradient(ellipse 5px 4px at center, #2a2620 98%, transparent 100%);
+    background-size: 22px 12px, 22px 12px;
+    background-position: 6px 7px, 6px calc(100% - 7px);
+    background-repeat: repeat-x;
+    box-shadow: inset 0 0 0 1px #1d1d1d;
+  }
+  .frame { flex: none; margin: 0; width: 200px; }
+  .frame img, .frame .blank { display: block; width: 200px; height: 134px; object-fit: cover; border-radius: 2px; }
+  .frame .blank { background: linear-gradient(135deg, #3a2a1c, #1c1410); }
+  .frame figcaption { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: #c9a36a; margin-top: 6px; font-family: var(--mono); }
+  .frame figcaption span { color: #e08a3c; font-weight: 700; }
+  .frame figcaption em { font-style: normal; margin-left: auto; opacity: .7; }
+  .developing { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -60%); background: var(--paper); color: var(--muted); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+
+  /* rollerblading snapshots */
+  .snaps { display: flex; gap: 26px; flex-wrap: wrap; padding: 10px 4px 20px; }
+  .snap { position: relative; margin: 0; background: #f4f1e8; padding: 10px 10px 0; width: 210px; transform: rotate(var(--r)); box-shadow: 0 16px 26px -14px #000; transition: transform .3s; }
+  .snap:hover { transform: rotate(0deg) scale(1.03); z-index: 1; }
+  .snap img, .snap .blank { display: block; width: 190px; height: 190px; object-fit: cover; }
+  .snap .blank { background: repeating-linear-gradient(45deg, #dcd7ca 0 10px, #e5e0d3 10px 20px); }
+  .snap figcaption { font-family: var(--serif); font-style: italic; color: #333; font-size: 19px; text-align: center; padding: 8px 0 12px; }
+  .tape { position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; margin-left: -35px; background: #e8e1b8cc; transform: rotate(-4deg); }
+
+  /* languages & words */
+  .langs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .langs li { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
   .langs strong { font-size: 20px; font-weight: 600; }
   .dots { display: flex; gap: 5px; }
   .dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
   .dots i.on { background: var(--accent); }
   .level { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-
-  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
   .word { padding: 22px 24px; }
   .w { font-family: var(--serif); font-size: 40px; line-height: 1; margin: 0 0 6px; }
   .lang { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 0 0 12px; }
   .meaning { margin: 0; color: var(--muted); font-style: italic; }
 
-  .extras { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .extras li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
-  .extras span { color: var(--muted); }
+  .ps { margin-top: 56px; color: var(--muted); font-style: italic; font-size: 15px; }
 
-  .nightstand { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 22px; text-decoration: none; transition: border-color .2s; }
-  .nightstand:hover { border-color: var(--accent); }
-  .books { display: flex; flex-direction: column; gap: 4px; }
-  .books em { font-style: normal; font-weight: 600; }
-  .books span { color: var(--muted); }
-  .books span em { color: var(--ink); }
-  .go { color: var(--accent); font-weight: 500; }
-
-  .ps { margin-top: 64px; color: var(--muted); font-style: italic; font-size: 15px; }
+  @media (max-width: 760px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .snap { width: 170px; } .snap img, .snap .blank { width: 150px; height: 150px; }
+  }
 </style>
