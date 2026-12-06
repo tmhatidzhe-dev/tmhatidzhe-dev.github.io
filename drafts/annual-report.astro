@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import { me } from '../../data/site';
+
+const kpis = [
+  { n: '[12]', l: 'Clients served', d: '[+4 vs last year]' },
+  { n: '[38]', l: 'Projects shipped', d: '[since starting]' },
+  { n: '[3]', l: 'Languages spoken', d: '[name them]' },
+  { n: '[∞]', l: 'Cups of coffee', d: 'unaudited' },
+];
+const segments = [
+  { name: '[Segment one, e.g. Product strategy]', share: 45 },
+  { name: '[Segment two, e.g. Building / engineering]', share: 35 },
+  { name: '[Segment three, e.g. Teaching & writing]', share: 20 },
+];
+const risks = [
+  { risk: '[An honest weakness, e.g. "Says yes to too many interesting things"]', m: '[How you manage it]' },
+  { risk: '[Another one]', m: '[How you manage it]' },
+  { risk: '[A market risk, e.g. "Highly allergic to vague briefs"]', m: '[e.g. "Insists on a 30-min scoping call"]' },
+];
+---
+<Base title="About · Annual report" theme="t-report">
+  <section class="cover">
+    <div class="cover-top">
+      <span>Annual Report</span>
+      <span>Fiscal year 2026</span>
+    </div>
+    <h1 class="display">{me.name}, <em>Inc.</em></h1>
+    <div class="cover-bottom">
+      <p>{me.oneLiner}</p>
+      <p class="small">Prepared for prospective clients &amp; collaborators.<br />Not audited. Entirely honest.</p>
+    </div>
+  </section>
+
+  <section class="glance">
+    <h2 class="sec"><span>01</span> At a glance</h2>
+    <div class="kpis">
+      {kpis.map((k) => (
+        <div class="kpi"><strong>{k.n}</strong><span>{k.l}</span><small>{k.d}</small></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="letter">
+    <h2 class="sec"><span>02</span> Letter to shareholders</h2>
+    <div class="letter-body">
+      <p class="drop">[Dear reader, open with the story of this year in your own voice. What did you set out to do, what actually happened, and what did you learn? Keep it to three short paragraphs.]</p>
+      <p>[Second paragraph: the moment or project you're proudest of, and why it mattered to the people you did it for.]</p>
+      <p>[Third paragraph: where you're headed. {me.lookingFor}]</p>
+      <p class="sig">{me.name}<br /><span>Founder, Chief Everything Officer</span></p>
+    </div>
+  </section>
+
+  <section class="segments">
+    <h2 class="sec"><span>03</span> Where my time goes</h2>
+    <div class="bars">
+      {segments.map((s) => (
+        <div class="bar-row">
+          <span class="bar-label">{s.name}</span>
+          <div class="bar"><div style={`width:${s.share}%`}></div></div>
+          <span class="bar-val">{s.share}%</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="risks">
+    <h2 class="sec"><span>04</span> Risk factors &amp; mitigations</h2>
+    <table>
+      <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        {risks.map((r) => <tr><td>{r.risk}</td><td>{r.m}</td></tr>)}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="outlook">
+    <h2 class="sec"><span>05</span> Outlook 2027</h2>
+    <p class="display big">[One bold sentence about what you want to build next, and with whom.]</p>
+    <a class="btn" href={`mailto:${me.email}`}>Become a stakeholder →</a>
+  </section>
+</Base>
+
+<style is:global>
+  body.t-report { --paper: #f6f2e8; --ink: #101820; --muted: #5f6670; --line: #d6cfbf; --card: #fffdf7; --accent: #1f4fd1; }
+</style>
+<style>
+  .cover { margin-top: 24px; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 40px; min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .cover::after { content: ''; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: var(--accent); opacity: .9; }
+  .cover > * { position: relative; z-index: 1; }
+  .cover-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
+  .cover h1 { font-size: clamp(64px, 11vw, 160px); }
+  .cover h1 em { color: #9fb4ee; }
+  .cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-top: 1px solid #ffffff33; padding-top: 20px; }
+  .cover-bottom p { margin: 0; font-size: 20px; max-width: 32ch; }
+  .cover-bottom .small { font-size: 13px; opacity: .7; text-align: right; }
+
+  section:not(.cover) { margin-top: 88px; }
+  .sec { font-family: var(--sans); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .12em; border-top: 2px solid var(--ink); padding-top: 12px; margin: 0 0 28px; display: flex; gap: 16px; }
+  .sec span { color: var(--accent); font-family: var(--mono); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--line); }
+  .kpi { padding: 8px 20px 4px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .kpi strong { font-family: var(--serif); font-weight: 400; font-size: 84px; line-height: 1; letter-spacing: -0.03em; }
+  .kpi span { font-weight: 600; margin-top: 8px; }
+  .kpi small { color: var(--accent); font-family: var(--mono); font-size: 12px; margin-top: 4px; }
+
+  .letter-body { columns: 2; column-gap: 48px; font-family: var(--serif); font-size: 22px; line-height: 1.45; }
+  .letter-body p { margin: 0 0 18px; break-inside: avoid; }
+  .drop::first-letter { float: left; font-size: 92px; line-height: .8; padding: 6px 10px 0 0; color: var(--accent); }
+  .sig { font-style: italic; font-size: 30px; }
+  .sig span { font-style: normal; font-family: var(--sans); font-size: 13px; color: var(--muted); }
+
+  .bars { display: grid; gap: 18px; }
+  .bar-row { display: grid; grid-template-columns: 320px 1fr 60px; gap: 20px; align-items: center; }
+  .bar { height: 14px; background: var(--line); }
+  .bar div { height: 100%; background: var(--accent); }
+  .bar-val { font-family: var(--mono); text-align: right; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th { text-align: left; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding: 0 0 10px; border-bottom: 1px solid var(--ink); }
+  td { padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); vertical-align: top; width: 50%; }
+
+  .big { font-size: clamp(36px, 5vw, 64px); max-width: 20ch; margin: 0 0 28px; }
+  .outlook .btn { background: var(--accent); }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .letter-body { columns: 1; }
+    .bar-row { grid-template-columns: 1fr 50px; }
+    .bar-label { grid-column: 1 / -1; }
+  }
+</style>

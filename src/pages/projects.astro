@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { projects, topics } from '../data/site';
+---
+<Base title="Projects">
+  <section class="page-top">
+    <p class="kicker">Projects</p>
+    <h1 class="title">Things I've worked on <span class="dim">({projects.length})</span></h1>
+    <p class="sub">And what changed because of them. Pick a topic to see the work closest to your world.</p>
+  </section>
+  <div class="filters" data-filter-group>
+    <span class="label">Topic</span>
+    <button aria-pressed="true" data-value="all">All</button>
+    {topics.map((t) => <button aria-pressed="false" data-value={t}>{t}</button>)}
+  </div>
+  <ProjectList />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-group] button');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const v = b.dataset.value!;
+    document.querySelectorAll<HTMLElement>('[data-topics]').forEach((card) => {
+      card.hidden = v !== 'all' && !card.dataset.topics!.split(' ').includes(v);
+    });
+  }));
+</script>

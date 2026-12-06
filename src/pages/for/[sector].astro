@@ -1,0 +1,33 @@
+---
+// Unlisted sector pages: not linked in the menu, and hidden from search engines.
+import Base from '../../layouts/Base.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { sectors, me } from '../../data/site';
+
+export function getStaticPaths() {
+  return sectors.map((s) => ({ params: { sector: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+---
+<Base title={`For ${s.name}`} noindex>
+  <section class="page-top">
+    <p class="kicker">A page made for people in {s.name}</p>
+    <ul class="checks">
+      <li>Picked the {s.featured.length} projects most relevant to {s.name}</li>
+      <li>Written for people who work in this space</li>
+    </ul>
+    <h1 class="title">{me.name} <span class="dim">for {s.name}</span></h1>
+    <p class="sub">{s.intro}</p>
+  </section>
+  <h2 class="section-h">Most relevant to you</h2>
+  <ProjectList slugs={s.featured} />
+  <section class="cta-bar">
+    <p>Working in {s.name}? Let's talk.</p>
+    <a class="btn" href={`mailto:${me.email}?subject=${encodeURIComponent(s.name)}`}>Get in touch →</a>
+  </section>
+</Base>
+
+<style>
+  .checks { list-style: none; padding: 0; margin: 16px 0 28px; font-size: 15px; color: var(--muted); }
+  .checks li::before { content: '✓'; color: var(--accent); margin-right: 10px; }
+</style>
