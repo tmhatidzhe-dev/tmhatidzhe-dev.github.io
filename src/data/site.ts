@@ -5,8 +5,6 @@
 export const me = {
   name: 'Your Name',
   role: '[What you do, in plain words]',
-  // Short personal tagline next to your name, e.g. "optimist, builder, student of life".
-  tagline: '[three words], student of life',
   // The one thread that connects all your interests. This is the headline.
   thread: '[The thread that connects everything I do.]',
   lookingFor: '[The kind of clients & collaborators you want next]',

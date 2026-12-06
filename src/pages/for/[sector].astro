@@ -10,17 +10,24 @@ export function getStaticPaths() {
 const { s } = Astro.props;
 ---
 <Base title={`For ${s.name}`} noindex>
-  <p class="muted note">✓ A page put together for people in {s.name}</p>
-  <p class="intro">{s.intro}</p>
-  <hr class="rule" />
-  <h2 class="section-h">Most relevant to you <em>· {s.featured.length} projects</em></h2>
+  <section class="page-top">
+    <p class="kicker">A page made for people in {s.name}</p>
+    <ul class="checks">
+      <li>Picked the {s.featured.length} projects most relevant to {s.name}</li>
+      <li>Written for people who work in this space</li>
+    </ul>
+    <h1 class="title">{me.name} <span class="dim">for {s.name}</span></h1>
+    <p class="sub">{s.intro}</p>
+  </section>
+  <h2 class="section-h">Most relevant to you</h2>
   <ProjectList slugs={s.featured} />
-  <section class="cta">
+  <section class="cta-bar">
     <p>Working in {s.name}? Let's talk.</p>
     <a class="btn" href={`mailto:${me.email}?subject=${encodeURIComponent(s.name)}`}>Get in touch →</a>
   </section>
 </Base>
 
 <style>
-  .note { font-size: 14px; margin: 0 0 12px; }
+  .checks { list-style: none; padding: 0; margin: 16px 0 28px; font-size: 15px; color: var(--muted); }
+  .checks li::before { content: '✓'; color: var(--accent); margin-right: 10px; }
 </style>

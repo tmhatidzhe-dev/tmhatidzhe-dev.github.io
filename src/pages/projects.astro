@@ -1,16 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectList from '../components/ProjectList.astro';
-import { topics } from '../data/site';
+import { projects, topics } from '../data/site';
 ---
 <Base title="Projects">
-  <p class="intro">Things I've worked on, and what changed because of them. Pick a topic to see the work closest to your world.</p>
+  <section class="page-top">
+    <p class="kicker">Projects</p>
+    <h1 class="title">Things I've worked on <span class="dim">({projects.length})</span></h1>
+    <p class="sub">And what changed because of them. Pick a topic to see the work closest to your world.</p>
+  </section>
   <div class="filters" data-filter-group>
-    <span class="label">topic:</span>
-    <button aria-pressed="true" data-value="all">all</button>
+    <span class="label">Topic</span>
+    <button aria-pressed="true" data-value="all">All</button>
     {topics.map((t) => <button aria-pressed="false" data-value={t}>{t}</button>)}
   </div>
-  <hr class="rule" />
   <ProjectList />
 </Base>
 
@@ -19,8 +22,8 @@ import { topics } from '../data/site';
   buttons.forEach((b) => b.addEventListener('click', () => {
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const v = b.dataset.value!;
-    document.querySelectorAll<HTMLElement>('[data-topics]').forEach((item) => {
-      item.hidden = v !== 'all' && !item.dataset.topics!.split(' ').includes(v);
+    document.querySelectorAll<HTMLElement>('[data-topics]').forEach((card) => {
+      card.hidden = v !== 'all' && !card.dataset.topics!.split(' ').includes(v);
     });
   }));
 </script>

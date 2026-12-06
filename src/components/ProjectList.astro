@@ -4,25 +4,33 @@ interface Props { slugs?: string[] }
 const { slugs } = Astro.props;
 const list = slugs ? slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean) : projects;
 ---
-<ul class="entries">
+<div class="cards">
   {list.map((p) => (
-    <li data-topics={p.topics.join(' ')}>
-      <div class="entry">
-        <span class="icon" aria-hidden="true">▶</span>
-        <span>
-          <span class="e-title">{p.title}</span>
-          <span class="e-sub">{p.summary}</span>
-          <span class="e-sub result"><b>Result:</b> {p.outcome}</span>
-          <span class="e-sub meta">{p.role} · {p.topics.join(', ')}</span>
-        </span>
-        <span class="e-date">{p.year}</span>
-      </div>
-    </li>
+    <article class="card" data-topics={p.topics.join(' ')}>
+      <header>
+        <h3>{p.title}</h3>
+        <span class="chip">{p.year}</span>
+      </header>
+      <p class="desc">{p.summary}</p>
+      <p class="result"><span class="k k-added">Result</span>{p.outcome}</p>
+      <footer>
+        <span>My role: {p.role}</span>
+        <span class="topics">{p.topics.map((t) => <em>{t}</em>)}</span>
+      </footer>
+    </article>
   ))}
-</ul>
+</div>
 
 <style>
-  .entry { padding: 12px 0; }
-  .result b { color: var(--added); font-weight: 700; }
-  .meta { font-size: 13px !important; font-style: italic; }
+  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card[hidden] { display: none; }
+  header { display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 21px; margin: 0; font-weight: 600; letter-spacing: -0.01em; flex: 1; }
+  .desc { margin: 0; }
+  .result { margin: 0; display: flex; gap: 12px; align-items: baseline; color: var(--muted); font-size: 15px; }
+  footer { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .topics { display: flex; gap: 6px; }
+  em { font-style: normal; font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
 </style>
