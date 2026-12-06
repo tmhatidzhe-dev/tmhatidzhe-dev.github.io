@@ -22,6 +22,7 @@ const data = {
   <div class="room-canvas" data-room-canvas></div>
   <div class="room-tip" data-room-tip hidden></div>
   <button class="room-back" data-room-back hidden>← back to the desk</button>
+  <button class="room-go" data-room-go hidden></button>
   <p class="room-hint">drag to look around · hover things · click to use them</p>
   <div class="room-loading">setting up the desk…</div>
   <script type="application/json" data-room-json set:html={JSON.stringify(data)}></script>
@@ -66,6 +67,7 @@ const data = {
   .room-canvas canvas:active { cursor: grabbing; }
   .room-tip { position: absolute; z-index: 3; pointer-events: none; background: #111; color: #f5ef4a; font: 500 12px 'JetBrains Mono', monospace; padding: 6px 10px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 16px -6px #000c; }
   .room-back { position: absolute; z-index: 3; top: 18px; left: 50%; transform: translateX(-50%); font: 600 13px 'JetBrains Mono', monospace; border: 0; background: #f5ef4a; color: #111; padding: 10px 16px; cursor: pointer; box-shadow: 3px 3px 0 #111; }
+  .room-go { position: absolute; z-index: 3; bottom: 22px; left: 50%; transform: translateX(-50%); font: 600 13px 'JetBrains Mono', monospace; border: 0; background: #111; color: #f5ef4a; padding: 10px 16px; cursor: pointer; box-shadow: 3px 3px 0 #f5ef4a; }
   .room-hint { position: absolute; z-index: 2; right: 18px; bottom: 14px; margin: 0; font: 400 11px 'JetBrains Mono', monospace; color: rgba(255, 240, 220, .6); }
   .room-loading { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 240, 220, .6); font: 400 13px 'JetBrains Mono', monospace; transition: opacity .6s; pointer-events: none; }
   .room3d.ready .room-loading { opacity: 0; }

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export type RoomData = {
   name: string;
@@ -16,7 +18,7 @@ export type RoomData = {
   hasEmail: boolean;
 };
 
-type Hit = { label: string | (() => string); onClick?: () => void; focus?: { pos: THREE.Vector3; target: THREE.Vector3 } };
+type Hit = { label: string | (() => string); onClick?: () => void; focus?: { pos: THREE.Vector3; target: THREE.Vector3; link?: { href: string; text: string } } };
 
 const DESK_Y = 0.76;
 const WALL_Z = -0.5;
@@ -92,6 +94,8 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const canvasHost = root.querySelector<HTMLElement>('[data-room-canvas]')!;
   const tip = root.querySelector<HTMLElement>('[data-room-tip]')!;
   const back = root.querySelector<HTMLButtonElement>('[data-room-back]')!;
+  const goBtn = root.querySelector<HTMLButtonElement>('[data-room-go]')!;
+  let goHref = '';
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -143,24 +147,25 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5);
   scene.add(floor);
 
-  // ---------- desk ----------
+  // ---------- desk (simple version, replaced by the real table once it loads) ----------
+  const deskGroup = new THREE.Group(); scene.add(deskGroup);
   const deskWood = woodTexture('#7a4a26', 'rgba(35,16,5,1)');
   deskWood.repeat.set(2, 1);
   const deskMat = std({ map: deskWood, roughness: 0.48, color: '#c48b5c' });
   const top = mesh(new THREE.BoxGeometry(2.7, 0.05, 0.95), deskMat);
-  top.position.set(0, DESK_Y - 0.025, 0); scene.add(top);
+  top.position.set(0, DESK_Y - 0.025, 0); deskGroup.add(top);
   const apron = mesh(new THREE.BoxGeometry(2.6, 0.16, 0.04), std({ map: deskWood, roughness: 0.55, color: '#8e5b35' }));
-  apron.position.set(0, DESK_Y - 0.13, 0.44); scene.add(apron);
+  apron.position.set(0, DESK_Y - 0.13, 0.44); deskGroup.add(apron);
   for (const x of [-1.27, 1.27]) for (const z of [-0.42, 0.42]) {
     const leg = mesh(new THREE.BoxGeometry(0.06, DESK_Y - 0.05, 0.06), std({ map: deskWood, roughness: 0.55, color: '#8e5b35' }));
-    leg.position.set(x, (DESK_Y - 0.05) / 2, z); scene.add(leg);
+    leg.position.set(x, (DESK_Y - 0.05) / 2, z); deskGroup.add(leg);
   }
   // drawer fronts with handles
   for (const x of [-0.75, 0.75]) {
     const dr = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' }));
-    dr.position.set(x, DESK_Y - 0.13, 0.466); scene.add(dr);
+    dr.position.set(x, DESK_Y - 0.13, 0.466); deskGroup.add(dr);
     const hd = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 }));
-    hd.position.set(x, DESK_Y - 0.13, 0.48); scene.add(hd);
+    hd.position.set(x, DESK_Y - 0.13, 0.48); deskGroup.add(hd);
   }
   // desk mat
   const deskMatMesh = mesh(new THREE.BoxGeometry(1.05, 0.004, 0.5), std({ color: '#2f2e2c', roughness: 0.9 }), false, true);
@@ -300,7 +305,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   flame.scale.set(1, 2.2, 1); flame.position.y = 0.144; candle.add(flame);
   const candleLight = new THREE.PointLight('#ffa24a', 0.35, 1.4, 2);
   candleLight.position.y = 0.17; candle.add(candleLight);
-  candle.position.set(0.85, DESK_Y, 0.27);
+  candle.position.set(0.52, DESK_Y, -0.3);
   scene.add(candle);
   let lightsDown = false;
   interactive(candle, {
@@ -368,7 +373,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   for (const ex of [-0.012, x + 0.12]) {
     const end = mesh(new THREE.BoxGeometry(0.008, 0.14, 0.13), metalDark); end.position.set(ex, 0.07, -0.07); row.add(end);
   }
-  row.position.set(-1.28, DESK_Y, -0.3);
+  row.position.set(-1.12, DESK_Y, -0.28);
   scene.add(row);
   interactive(row, { label: 'the bookshelf', onClick: () => go('/bookshelf') });
 
@@ -382,7 +387,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const glass = mesh(new THREE.CircleGeometry(0.018, 32), std({ color: '#0a1420', metalness: 0.9, roughness: 0.05 }), false, false);
   glass.position.set(0.012, 0.036, 0.0556); cam.add(glass);
   const dial = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.008, 20), chrome); dial.position.set(-0.04, 0.088, 0); cam.add(dial);
-  cam.position.set(0.66, DESK_Y, -0.05); cam.rotation.y = -0.5;
+  cam.position.set(-0.43, DESK_Y, 0.02); cam.rotation.y = 0.35;
   scene.add(cam);
   interactive(cam, { label: 'film photography', onClick: () => go('/odds-and-ends#film') });
 
@@ -574,6 +579,241 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     focus: { pos: new THREE.Vector3(PB.x, PB.y, 0.66), target: new THREE.Vector3(PB.x, PB.y, WALL_Z) },
   });
 
+  // ---------- hardware corner: green mat, breadboard, wires, LEDs, soldering iron ----------
+  const hwc = new THREE.Group();
+  const matTex = canvasTexture(1200, 880, (c, w, h) => {
+    c.fillStyle = '#2f7a52'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(230,245,220,0.35)'; c.lineWidth = 1.5;
+    for (let x = 0; x <= w; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    for (let y = 0; y <= h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = 'rgba(245,230,120,0.6)'; c.lineWidth = 3;
+    for (let x = 0; x <= w; x += 200) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    for (let y = 0; y <= h; y += 200) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.strokeStyle = 'rgba(245,230,120,0.45)'; c.lineWidth = 2;
+    for (const a of [30, 45, 60]) { c.beginPath(); c.moveTo(0, h); c.lineTo(Math.cos(-a * Math.PI / 180) * 900, h + Math.sin(-a * Math.PI / 180) * 900); c.stroke(); }
+    c.fillStyle = 'rgba(230,245,220,0.7)'; c.font = '600 20px "JetBrains Mono", monospace';
+    for (let x = 200, n = 1; x < w; x += 200, n++) c.fillText(String(n * 5), x + 6, 24);
+    c.fillText('SELF HEALING CUTTING MAT', 30, h - 24);
+  });
+  const mat = mesh(new THREE.BoxGeometry(0.6, 0.003, 0.44), [
+    std({ color: '#26663f' }), std({ color: '#26663f' }), std({ map: matTex, roughness: 0.8 }), std({ color: '#26663f' }), std({ color: '#26663f' }), std({ color: '#26663f' }),
+  ] as unknown as THREE.Material, false, true);
+  mat.position.y = 0.0015; hwc.add(mat);
+  const ON = 0.003; // top of the mat
+
+  // breadboard: white body, hole grid and red/blue power rails
+  const bbTex = canvasTexture(1320, 440, (c, w, h) => {
+    c.fillStyle = '#f4f2ec'; c.fillRect(0, 0, w, h);
+    const rail = (y: number, col: string) => { c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(30, y); c.lineTo(w - 30, y); c.stroke(); };
+    rail(18, '#d33'); rail(92, '#24c'); rail(h - 92, '#d33'); rail(h - 18, '#24c');
+    c.fillStyle = '#3a3a3a';
+    const hole = (x: number, y: number) => c.fillRect(x - 5, y - 5, 10, 10);
+    for (let x = 60; x < w - 40; x += 22) { hole(x, 42); hole(x, 66); hole(x, h - 66); hole(x, h - 42); }
+    for (let x = 50; x < w - 30; x += 22) { for (let r = 0; r < 5; r++) { hole(x, 130 + r * 22); hole(x, 250 + r * 22); } }
+    c.fillStyle = '#ddd9cf'; c.fillRect(30, 228, w - 60, 10);
+  });
+  const bb = mesh(new THREE.BoxGeometry(0.165, 0.009, 0.055), [
+    std({ color: '#efece5' }), std({ color: '#efece5' }), std({ map: bbTex, roughness: 0.6 }), std({ color: '#efece5' }), std({ color: '#efece5' }), std({ color: '#efece5' }),
+  ] as unknown as THREE.Material);
+  bb.position.set(-0.08, ON + 0.0045, -0.02); bb.rotation.y = 0.12; hwc.add(bb);
+  const bbTop = ON + 0.009;
+
+  // jumper wires: little arcs between holes
+  const wire = (a: THREE.Vector3, b: THREE.Vector3, h: number, col: string) => {
+    const mid = a.clone().lerp(b, 0.5); mid.y += h;
+    const curve = new THREE.CatmullRomCurve3([a, a.clone().setY(a.y + h * 0.6), mid, b.clone().setY(b.y + h * 0.6), b]);
+    const t = mesh(new THREE.TubeGeometry(curve, 32, 0.0012, 8, false), std({ color: col, roughness: 0.45 }));
+    hwc.add(t);
+  };
+  const onBB = (x: number, z: number) => new THREE.Vector3(x, bbTop, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.12).add(new THREE.Vector3(-0.08, 0, -0.02));
+  wire(onBB(-0.06, -0.02), onBB(-0.02, 0.01), 0.012, '#d63a2a');
+  wire(onBB(-0.03, -0.015), onBB(0.03, -0.015), 0.018, '#f2c230');
+  wire(onBB(0.0, 0.012), onBB(0.05, 0.02), 0.01, '#2a6fd6');
+  wire(onBB(0.06, -0.02), onBB(0.075, 0.015), 0.009, '#2f9e5a');
+  // long wires from breadboard to the microcontroller
+  wire(onBB(0.075, -0.012), new THREE.Vector3(0.09, ON + 0.012, -0.11), 0.03, '#e07b25');
+  wire(onBB(0.07, 0.0), new THREE.Vector3(0.1, ON + 0.012, -0.105), 0.035, '#111111');
+
+  // LEDs (one blinks)
+  const leds: THREE.MeshStandardMaterial[] = [];
+  [['#ff3b2f', -0.045], ['#2fe36b', -0.015], ['#ffd23b', 0.015]].forEach(([col, x]) => {
+    const m = new THREE.MeshStandardMaterial({ color: col as string, emissive: col as string, emissiveIntensity: 0.6, transparent: true, opacity: 0.9, roughness: 0.15 });
+    leds.push(m);
+    const p = onBB(x as number, 0.0);
+    const body = mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.005, 16), m); body.position.set(p.x, p.y + 0.008, p.z); hwc.add(body);
+    const dome = mesh(new THREE.SphereGeometry(0.0025, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), m); dome.position.set(p.x, p.y + 0.0105, p.z); hwc.add(dome);
+    for (const dx of [-0.001, 0.001]) {
+      const leg = mesh(new THREE.CylinderGeometry(0.0003, 0.0003, 0.006, 4), std({ color: '#bbb', metalness: 1, roughness: 0.3 })); leg.position.set(p.x + dx, p.y + 0.003, p.z); hwc.add(leg);
+    }
+  });
+
+  // microcontroller board
+  const pcb = new THREE.Group();
+  pcb.add(mesh(new THREE.BoxGeometry(0.068, 0.0016, 0.053), std({ color: '#0f6b74', roughness: 0.5 })));
+  const chip = mesh(new THREE.BoxGeometry(0.035, 0.003, 0.009), std({ color: '#111', roughness: 0.4 })); chip.position.set(0.005, 0.002, 0.008); pcb.add(chip);
+  const usb = mesh(new THREE.BoxGeometry(0.012, 0.01, 0.012), std({ color: '#cfcfcf', metalness: 1, roughness: 0.25 })); usb.position.set(-0.03, 0.005, -0.012); pcb.add(usb);
+  for (const z of [-0.024, 0.024]) { const hdr = mesh(new THREE.BoxGeometry(0.05, 0.008, 0.003), std({ color: '#151515' })); hdr.position.set(0.008, 0.005, z); pcb.add(hdr); }
+  pcb.position.set(0.1, ON + 0.0008, -0.12); pcb.rotation.y = -0.3; hwc.add(pcb);
+  // USB cable coil
+  const coil = mesh(new THREE.TorusGeometry(0.035, 0.0025, 8, 48), std({ color: '#1a1a1a', roughness: 0.5 }));
+  coil.rotation.x = Math.PI / 2; coil.position.set(-0.03, ON + 0.003, -0.15); hwc.add(coil);
+  const coil2 = coil.clone(); coil2.scale.setScalar(0.85); coil2.position.y += 0.004; hwc.add(coil2);
+
+  // soldering iron + stand + sponge
+  const stand = new THREE.Group();
+  stand.add(mesh(new THREE.BoxGeometry(0.09, 0.012, 0.07), std({ color: '#222', metalness: 0.5, roughness: 0.4 })));
+  const sponge = mesh(new THREE.BoxGeometry(0.035, 0.008, 0.035), std({ color: '#e8c23a', roughness: 0.95 })); sponge.position.set(-0.022, 0.01, 0); stand.add(sponge);
+  const helix = new THREE.Curve<THREE.Vector3>();
+  helix.getPoint = (t: number, target = new THREE.Vector3()) => target.set(0.03 * t, 0.012 * Math.cos(t * Math.PI * 14), 0.012 * Math.sin(t * Math.PI * 14));
+  const spring = mesh(new THREE.TubeGeometry(helix, 220, 0.0012, 6, false), std({ color: '#d0d0d0', metalness: 1, roughness: 0.25 }));
+  spring.position.set(0.012, 0.03, 0); spring.rotation.z = 0.6; stand.add(spring);
+  const iron = new THREE.Group();
+  const grip = mesh(new THREE.CylinderGeometry(0.008, 0.0065, 0.09, 20), std({ color: '#1f4fbf', roughness: 0.5 })); grip.position.y = 0.045; iron.add(grip);
+  const shaft = mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.05, 12), std({ color: '#d8d8d8', metalness: 1, roughness: 0.2 })); shaft.position.y = -0.024; iron.add(shaft);
+  const tipM = mesh(new THREE.ConeGeometry(0.0035, 0.015, 12), std({ color: '#777', metalness: 1, roughness: 0.3 })); tipM.rotation.x = Math.PI; tipM.position.y = -0.056; iron.add(tipM);
+  const cordCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.09, 0), new THREE.Vector3(0.02, 0.12, 0.02), new THREE.Vector3(0.05, 0.06, 0.08), new THREE.Vector3(0.06, -0.02, 0.15)]);
+  iron.add(mesh(new THREE.TubeGeometry(cordCurve, 40, 0.0025, 8, false), std({ color: '#111', roughness: 0.6 })));
+  iron.position.set(0.02, 0.05, 0); iron.rotation.z = -1.0; stand.add(iron);
+  stand.position.set(0.19, ON + 0.006, 0.1); stand.rotation.y = -0.6; hwc.add(stand);
+
+  // solder spool
+  const spool = new THREE.Group();
+  const reel = std({ color: '#d33a2a', roughness: 0.5 });
+  for (const y of [0, 0.022]) { const f = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.002, 32), reel); f.position.y = y + 0.001; spool.add(f); }
+  const wound = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 32), std({ color: '#c9c9c9', metalness: 1, roughness: 0.35 }));
+  wound.position.y = 0.012; spool.add(wound);
+  spool.position.set(-0.2, ON, 0.14); hwc.add(spool);
+
+  // LED kit box
+  const kitTex = canvasTexture(600, 400, (c, w, h) => {
+    c.fillStyle = '#111'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f5ef4a'; c.font = '800 92px "Inter Tight", sans-serif'; c.fillText('LED KIT', 40, 150);
+    c.fillStyle = '#fff'; c.font = '400 32px "JetBrains Mono", monospace'; c.fillText('soldering · 5mm · 200 pcs', 44, 220);
+    ['#ff3b2f', '#2fe36b', '#ffd23b', '#2a8cff', '#ffffff'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(70 + i * 70, 310, 22, 0, 7); c.fill(); });
+  });
+  const kit = mesh(new THREE.BoxGeometry(0.12, 0.03, 0.08), [
+    std({ color: '#111' }), std({ color: '#111' }), std({ map: kitTex, roughness: 0.5 }), std({ color: '#111' }), std({ color: '#111' }), std({ color: '#111' }),
+  ] as unknown as THREE.Material);
+  kit.position.set(-0.19, ON + 0.015, -0.14); kit.rotation.y = 0.35; hwc.add(kit);
+
+  hwc.position.set(0.92, DESK_Y + 0.0005, 0.17);
+  hwc.rotation.y = -0.12;
+  scene.add(hwc);
+  interactive(hwc, {
+    label: 'the hardware corner · click to look closer',
+    focus: { pos: new THREE.Vector3(0.8, 1.16, 0.66), target: new THREE.Vector3(0.92, DESK_Y, 0.14), link: { href: '/workbench', text: 'open the workbench page →' } },
+  });
+
+  // ---------- real models (CC0, polyhaven.com), swapped in once they've loaded ----------
+  const gltf = new GLTFLoader();
+  gltf.setMeshoptDecoder(MeshoptDecoder);
+  const load = (name: string) => gltf.loadAsync(`/models/${name}.glb`).then((g) => {
+    g.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    return g.scene;
+  });
+  const clear = (g: THREE.Object3D) => { for (const c of [...g.children]) g.remove(c); };
+  // take one part of a model set, centred on the floor of its own bounding box
+  const part = (root: THREE.Object3D, name: string) => {
+    const n = root.getObjectByName(name);
+    if (!n) return null;
+    n.parent?.updateMatrixWorld(true);
+    const holder = new THREE.Group();
+    const copy = n.clone(true);
+    copy.applyMatrix4(n.parent!.matrixWorld);
+    holder.add(copy);
+    const b = new THREE.Box3().setFromObject(holder), c = b.getCenter(new THREE.Vector3());
+    copy.position.sub(new THREE.Vector3(c.x, b.min.y, c.z));
+    return holder;
+  };
+  const fitTo = (o: THREE.Object3D, maxSize: number) => {
+    const s0 = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+    o.scale.multiplyScalar(maxSize / Math.max(s0.x, s0.z));
+  };
+
+  // points of a model (world space), used to find the lamp's base and head
+  const points = (o: THREE.Object3D) => {
+    o.updateMatrixWorld(true);
+    const out: THREE.Vector3[] = [];
+    o.traverse((n) => {
+      const g = (n as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+      const pos = g?.getAttribute('position');
+      if (!pos) return;
+      const step = Math.max(1, Math.floor(pos.count / 4000));
+      for (let k = 0; k < pos.count; k += step) out.push(new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(n.matrixWorld));
+    });
+    return out;
+  };
+  const centroid = (ps: THREE.Vector3[]) => ps.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(Math.max(1, ps.length));
+
+  load('desk_lamp_arm_01').then((m) => {
+    clear(lamp);
+    lamp.add(m);
+    let ps = points(m);
+    const minY = Math.min(...ps.map((p) => p.y)), maxY = Math.max(...ps.map((p) => p.y));
+    m.position.y = lamp.position.y - minY; // sit on the desk
+    ps = points(m);
+    const base = centroid(ps.filter((p) => p.y < lamp.position.y + 0.04));
+    let head = centroid(ps.filter((p) => p.y > lamp.position.y + (maxY - minY) - 0.16));
+    // turn the lamp so its head reaches towards the middle of the desk
+    const want = Math.atan2(0.1 - base.x, 0.12 - base.z);
+    const have = Math.atan2(head.x - base.x, head.z - base.z);
+    m.rotation.y = want - have;
+    ps = points(m);
+    head = centroid(ps.filter((p) => p.y > lamp.position.y + (maxY - minY) - 0.16));
+    bulb.visible = false;
+    lampLight.position.set(head.x, head.y - 0.06, head.z);
+    wallWash.position.set(head.x - 0.1, head.y + 0.25, -0.25);
+  }).catch(() => null);
+
+  load('book_encyclopedia_set_01').then((m) => {
+    clear(row);
+    const b = new THREE.Box3().setFromObject(m);
+    m.position.set(-b.min.x, -b.min.y, -b.max.z);
+    row.add(m);
+    for (const ex of [-0.012, b.max.x - b.min.x + 0.012]) {
+      const end = mesh(new THREE.BoxGeometry(0.008, 0.16, 0.13), metalDark); end.position.set(ex, 0.08, -0.08); row.add(end);
+    }
+  }).catch(() => null);
+
+  load('tea_set_01').then((m) => {
+    const cupM = part(m, 'tea_set_01_cup_small_01'), saucerM = part(m, 'tea_set_01_saucer_circular_03');
+    if (!cupM || !saucerM) return;
+    clear(cup);
+    cup.position.y = DESK_Y;
+    cup.add(saucerM);
+    const sb = new THREE.Box3().setFromObject(saucerM);
+    cupM.position.y = sb.max.y - sb.min.y - 0.004;
+    cupM.rotation.y = 2.2;
+    cup.add(cupM);
+    const cb = new THREE.Box3().setFromObject(cupM), cs = cb.getSize(new THREE.Vector3());
+    const coffeeTop = mesh(new THREE.CircleGeometry(cs.x * 0.36, 40), std({ color: '#3b2112', roughness: 0.12 }), false, false);
+    coffeeTop.rotation.x = -Math.PI / 2; coffeeTop.position.set(cb.getCenter(new THREE.Vector3()).x, cb.max.y - 0.012, cb.getCenter(new THREE.Vector3()).z);
+    cup.add(coffeeTop);
+  }).catch(() => null);
+
+  load('Camera_01').then((m) => {
+    clear(cam);
+    const b = new THREE.Box3().setFromObject(m);
+    m.position.y = -b.min.y;
+    cam.add(m);
+  }).catch(() => null);
+
+  load('potted_plant_04').then((m) => { m.position.set(-0.45, DESK_Y, -0.3); scene.add(m); }).catch(() => null);
+  load('stationery_supplies').then((m) => {
+    const b = new THREE.Box3().setFromObject(m);
+    m.position.set(-0.16, DESK_Y - b.min.y, -0.3); m.rotation.y = 0.2; scene.add(m);
+  }).catch(() => null);
+  load('round_spectacles').then((m) => {
+    const b = new THREE.Box3().setFromObject(m);
+    m.position.set(-0.68, DESK_Y - b.min.y, 0.32); m.rotation.y = 0.6; scene.add(m);
+  }).catch(() => null);
+  load('office_notepads').then((m) => {
+    const sticky = part(m, 'office_notepads_sticky_stack');
+    if (sticky) { sticky.position.set(0.2, DESK_Y + 0.004, 0.3); sticky.rotation.y = -0.3; scene.add(sticky); }
+    const pad = part(m, 'office_notepads_yellow_pad');
+    if (pad) { pad.position.set(-0.13, DESK_Y + 0.001, 0.36); pad.rotation.y = 0.15; scene.add(pad); }
+  }).catch(() => null);
+
   // ---------- interaction ----------
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
@@ -623,7 +863,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     const h = pick(e);
     if (!h) return;
     const hit = h.userData.hit as Hit;
-    if (hit.focus) flyTo(hit.focus.pos, hit.focus.target, true);
+    if (hit.focus) { flyTo(hit.focus.pos, hit.focus.target, true); if (hit.focus.link) { goHref = hit.focus.link.href; goBtn.textContent = hit.focus.link.text; goBtn.hidden = false; } }
     else hit.onClick?.();
     if (hovered) tip.textContent = labelOf(hovered);
   });
@@ -633,13 +873,16 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   function flyTo(pos: THREE.Vector3, target: THREE.Vector3, focus: boolean) {
     fly = { from: camera.position.clone(), to: pos.clone(), tFrom: controls.target.clone(), tTo: target.clone(), t: 0 };
     focused = focus;
+    if (focus) lamp.visible = false; // the lamp's head would sit between you and the board
     controls.enabled = false;
     back.hidden = !focus;
+    if (!focus) goBtn.hidden = true;
     tip.hidden = true;
     if (hovered) { glow(hovered, false); hovered = null; }
   }
   function unfocus() { flyTo(HOME_POS, HOME_TARGET, false); }
   back.addEventListener('click', unfocus);
+  goBtn.addEventListener('click', () => go(goHref));
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && focused) unfocus(); };
   window.addEventListener('keydown', onKey);
 
@@ -671,6 +914,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     armAngle += ((playing ? -0.36 : 0.18) - armAngle) * Math.min(1, dt * 2.2);
     armGroup.rotation.y = armAngle;
     (led.material as THREE.MeshStandardMaterial).emissiveIntensity = playing ? 3 : 0;
+    leds.forEach((m, i) => { m.emissiveIntensity = i === 0 ? (Math.sin(t * 4) > 0 ? 2.2 : 0.15) : 1.2; });
     const flick = reduced ? 1 : 1 + Math.sin(t * 13) * 0.06 + Math.sin(t * 7.3) * 0.08 + (Math.random() - 0.5) * 0.08;
     flame.scale.set(1, 2.2 * flick, 1);
     lampLevel += ((lightsDown ? 0 : 1) - lampLevel) * Math.min(1, dt * 3);
@@ -684,7 +928,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       camera.position.lerpVectors(fly.from, fly.to, k);
       controls.target.lerpVectors(fly.tFrom, fly.tTo, k);
       camera.lookAt(controls.target);
-      if (fly.t >= 1) { fly = null; if (!focused) controls.enabled = true; }
+      if (fly.t >= 1) { fly = null; if (!focused) { controls.enabled = true; lamp.visible = true; } }
     } else if (!focused) controls.update();
     renderer.render(scene, camera);
   };
