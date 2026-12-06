@@ -76,12 +76,13 @@ export type ShelfItem = {
   note?: string; // why you picked it up / why it stuck
   notes?: string[]; // your notes: one line per idea that stuck with you
   rating?: number; // 1 to 5 stars. Only rate once you've finished it.
-  cover?: string; // cover image URL, e.g. olCover(12345)
+  cover?: string; // cover image, e.g. olCover(<Open Library cover ID>)
   link?: string;
 };
 
-// Real book covers from Open Library (openlibrary.org). Find a book there, and use its cover ID.
-export const olCover = (id: number) => `https://covers.openlibrary.org/b/id/${id}-L.jpg`;
+// Real book covers from Open Library (openlibrary.org). Find a book there and use its cover ID.
+// The build downloads each cover into public/covers/ so the site serves it itself.
+export const olCover = (id: number) => `/covers/${id}.jpg`;
 export const olWork = (key: string) => `https://openlibrary.org/works/${key}`;
 
 export const shelf: ShelfItem[] = [
