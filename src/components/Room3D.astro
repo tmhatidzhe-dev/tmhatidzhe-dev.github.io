@@ -1,0 +1,76 @@
+---
+// The real-time 3D room for laptops and desktops. Phones, old browsers and
+// "reduce motion" users keep the flat desk (it stays in the page either way).
+import { me, profile, coffeeSpots, experiments, record, shelf, odds } from '../data/site';
+const covers = [
+  ...shelf.filter((s) => s.status === 'reading' && s.cover).map((s) => ({ src: s.cover!, title: s.title })),
+  ...odds.books.filter((b) => b.status === 'reading' && b.cover).map((b) => ({ src: b.cover!, title: b.title })),
+];
+const data = {
+  name: me.name,
+  role: me.role,
+  thinking: profile.thinking,
+  bugs: profile.knownBugs,
+  coffeeSpots,
+  experiments,
+  record: { title: record.title, artist: record.artist },
+  covers,
+  hasEmail: !!me.email,
+};
+---
+<section class="room3d" data-room aria-label="Hati's room in 3D">
+  <div class="room-canvas" data-room-canvas></div>
+  <div class="room-tip" data-room-tip hidden></div>
+  <button class="room-back" data-room-back hidden>← back to the desk</button>
+  <p class="room-hint">drag to look around · hover things · click to use them</p>
+  <div class="room-loading">setting up the desk…</div>
+  <script type="application/json" data-room-json set:html={JSON.stringify(data)}></script>
+</section>
+
+<script>
+  import type { RoomData } from '../scripts/room';
+
+  let dispose: (() => void) | null = null;
+
+  function canUse3D() {
+    if (innerWidth < 900) return false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch { return false; }
+  }
+
+  async function start() {
+    const root = document.querySelector<HTMLElement>('[data-room]');
+    if (!root) return;
+    if (!canUse3D()) { document.body.classList.remove('room-3d'); return; }
+    document.body.classList.add('room-3d');
+    // make sure the handwriting and type are ready before they're painted onto the boards
+    await Promise.all(['700 60px Caveat', '400 60px Caveat', '400 60px "Instrument Serif"', '400 30px "JetBrains Mono"', '700 30px "JetBrains Mono"', '400 30px "Inter Tight"', '700 30px "Inter Tight"']
+      .map((f) => document.fonts.load(f).catch(() => null)));
+    const data = JSON.parse(root.querySelector('[data-room-json]')!.textContent || '{}') as RoomData;
+    const { initRoom } = await import('../scripts/room'); // only downloaded when the 3D room is used
+    dispose = initRoom(root, data);
+  }
+
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', () => { dispose?.(); dispose = null; });
+</script>
+
+<style is:global>
+  .room3d { display: none; }
+  body.room-3d .room3d { display: block; position: relative; height: calc(100vh - 110px); min-height: 560px; max-height: 920px; background: #120c08; overflow: hidden; }
+  .room-canvas, .room-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .room-canvas canvas { cursor: grab; outline: none; }
+  .room-canvas canvas:active { cursor: grabbing; }
+  .room-tip { position: absolute; z-index: 3; pointer-events: none; background: #111; color: #f5ef4a; font: 500 12px 'JetBrains Mono', monospace; padding: 6px 10px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 16px -6px #000c; }
+  .room-back { position: absolute; z-index: 3; top: 18px; left: 50%; transform: translateX(-50%); font: 600 13px 'JetBrains Mono', monospace; border: 0; background: #f5ef4a; color: #111; padding: 10px 16px; cursor: pointer; box-shadow: 3px 3px 0 #111; }
+  .room-hint { position: absolute; z-index: 2; right: 18px; bottom: 14px; margin: 0; font: 400 11px 'JetBrains Mono', monospace; color: rgba(255, 240, 220, .6); }
+  .room-loading { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 240, 220, .6); font: 400 13px 'JetBrains Mono', monospace; transition: opacity .6s; pointer-events: none; }
+  .room3d.ready .room-loading { opacity: 0; }
+  /* when the 3D room is on, the flat desk stays in the page for screen readers and the sudoku dialog, but out of sight */
+  body.room-3d .flat-desk { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.room-3d .tidy-btn { display: none; }
+  body.room-3d .site-footer { margin-top: 0; }
+</style>

@@ -2,6 +2,7 @@
 // Homepage: Hati's desk (draggable, with a tidy-up switch) + the 2027 experiment board.
 import Base from '../layouts/Base.astro';
 import Sudoku from '../components/Sudoku.astro';
+import Room3D from '../components/Room3D.astro';
 import { me, profile, shelf, odds, experiments, nowPlaying, coffeeSpots, record } from '../data/site';
 
 const covers = [
@@ -24,6 +25,9 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 <Base wide>
   <button slot="header-extra" class="tidy-btn" aria-pressed="false">tidy up my desk</button>
 
+  <Room3D />
+
+  <div class="flat-desk">
   <!-- THE WALL: whiteboard (left) and pinboard (right) -->
   <section class="wall" aria-label="Hati's wall">
     <div class="boards">
@@ -176,6 +180,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
     <p class="hint mono">drag things around. it's my desk, it's always like this.</p>
   </div>
   <div class="table-edge" aria-hidden="true"></div>
+  </div>
 </Base>
 
 <script define:vars={{ hellos }}>
