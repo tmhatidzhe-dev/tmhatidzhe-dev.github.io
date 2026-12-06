@@ -4,13 +4,39 @@
 
 export const me = {
   name: 'Hati',
-  role: '', // what you do, in plain words
-  thread: '', // the one thread that connects all your interests: the headline on the home page
+  role: 'Creative technologist', // what you do, in plain words
+  thread: 'Running 2027 as an MVP year: small experiments, shipped fast, learned in public.', // the headline idea
   lookingFor: '', // the kind of clients & collaborators you want next
   location: '',
   email: '', // leave empty to show "contact details coming soon"
   links: [] as { label: string; href: string }[], // e.g. { label: 'LinkedIn', href: 'https://...' }
 };
+
+// ---------- Desk homepage + record-crate About ----------
+export const profile = {
+  // What you think and talk about (professional).
+  thinking: ['AI & AI safety', 'the future of work', 'soft skills & critical thinking', 'design, UX & education', 'European startups'],
+  talks: ['AI', 'AI safety', 'future of work', 'soft skills', 'critical thinking', 'innovation', 'design', 'UX', 'education', 'startups', 'European startup scene'],
+  // Honest quirks, shown as "known bugs".
+  knownBugs: ['thinks at 100 mph', 'does a hundred things at once', 'possibly a doxastic voluntarist (unconfirmed)'],
+  // About me, as record sleeves in a crate. hand: handwritten title.
+  crate: [
+    { t: 'creative technologist', bg: '#f5ef4a', c: '#111', hand: true },
+    { t: 'MVP year', bg: '#111', c: '#fff' },
+    { t: 'language geek', bg: '#ffffff', c: '#111', hand: true },
+    { t: 'film photographer', bg: '#c2411e', c: '#fff' },
+    { t: 'coffee lover', bg: '#e9d8bf', c: '#111', hand: true },
+    { t: 'piano', bg: '#2a4fb5', c: '#fff' },
+    { t: 'sudoku, candles, vinyl', bg: '#c8b6f0', c: '#111', hand: true },
+    { t: 'books', bg: '#ffffff', c: '#111' },
+  ],
+  nowPlaying: '', // what's on the turntable, e.g. 'Kind of Blue · Miles Davis'
+};
+
+// ---------- The 2027 experiment board: one piece per month ----------
+// status: 'planned' | 'running' | 'shipped'. Months without an entry show "coming soon".
+// e.g. { month: 'Jan', title: 'A newsletter about AI & education', status: 'running', link: '...' }
+export const experiments: { month: string; title: string; status: 'planned' | 'running' | 'shipped'; link?: string }[] = [];
 
 // Plain-language names for the release-note labels.
 export const kindLabel: Record<string, string> = {

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ComingSoon from '../components/ComingSoon.astro';
-import { me, about, kindLabel } from '../data/site';
+import { me, about, kindLabel, profile } from '../data/site';
 const summary = [
   { k: 'What I do', v: me.role },
   { k: 'What connects it all', v: me.thread },
@@ -9,9 +9,38 @@ const summary = [
 ].filter((f) => f.v);
 ---
 <Base title="About">
-  <section class="page-top">
-    <p class="kicker">About me · the update notes</p>
-    <h1 class="title">{me.name} {about.version && <span class="ver">{about.version}</span>}</h1>
+  <section class="crate-top">
+    <p class="kicker">about me</p>
+    <h1 class="title">about me, <em>pulled from the crate</em></h1>
+    <p class="sub">The short version, on record sleeves. Hover one to pull out the record.</p>
+  </section>
+  <div class="crate">
+    {profile.crate.map((s, i) => (
+      <div class="sleeve" style={`--c:${s.c};--bg:${s.bg};--i:${i}`} tabindex="0">
+        <span class="disc" aria-hidden="true"></span>
+        <span class="face">
+          <span class={`t ${s.hand ? 'hand' : ''}`}>{s.t}</span>
+          <span class="tag">{i < 4 ? `A${i + 1}` : `B${i - 3}`}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <div class="two">
+    <div class="bugs">
+      <span class="lbl">known bugs</span>
+      <ul>{profile.knownBugs.map((b) => <li>{b}</li>)}</ul>
+    </div>
+    <div class="talks">
+      <span class="lbl">I think &amp; talk about</span>
+      <ul>{profile.talks.map((t) => <li>{t}</li>)}</ul>
+      <p class="connector">Need someone in a field? <span class="hand">I probably know them.</span></p>
+    </div>
+  </div>
+
+  <section class="page-top notes-top">
+    <p class="kicker">the update notes</p>
+    <h2 class="title">{me.name} {about.version && <span class="ver">{about.version}</span>}</h2>
     <p class="sub">Like the update notes on your phone, but for a person. Every version is a chapter of my life: what I added, what changed, and what I fixed.</p>
 
     {summary.length > 0 && (
@@ -104,6 +133,32 @@ const summary = [
 </Base>
 
 <style>
+  .crate-top { padding: 56px 0 0; }
+  .crate-top .title em { font-family: var(--serif); font-weight: 400; }
+  .crate { display: flex; align-items: flex-end; padding: 80px 10px 0; overflow-x: auto; overflow-y: hidden; min-height: 380px; border-bottom: 14px solid #2a2622; margin-top: 10px; }
+  .sleeve { flex: none; position: relative; width: 250px; height: 250px; margin-right: -135px; color: var(--c); transform: rotate(calc((var(--i) - 3) * 1.2deg)); transition: transform .35s cubic-bezier(.2,.9,.3,1.2), margin .35s; cursor: pointer; }
+  .sleeve:last-child { margin-right: 0; }
+  .sleeve:hover, .sleeve:focus { transform: translateY(-70px) rotate(0); margin-right: -20px; z-index: 5; outline: none; }
+  .face { position: absolute; inset: 0; z-index: 1; background: var(--bg); border: 1px solid #0002; box-shadow: -10px 0 24px -12px #0006; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sleeve .t { font-weight: 800; font-size: 24px; line-height: 1; letter-spacing: -0.02em; max-width: 105px; }
+  .sleeve .t.hand { font-family: var(--hand); font-weight: 700; font-size: 34px; letter-spacing: 0; }
+  .tag { font-family: var(--mono); font-size: 11px; opacity: .7; }
+  .disc { position: absolute; top: 10px; right: 10px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 34px, #111 35px 37px, transparent 38px), repeating-radial-gradient(#111 0 2px, #222 2px 4px); z-index: 0; transition: right .35s; }
+  .sleeve:hover .disc, .sleeve:focus .disc { right: -110px; }
+
+  .two { display: grid; grid-template-columns: 1fr 2fr; gap: 28px; margin-top: 48px; align-items: start; }
+  .lbl { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .bugs { background: var(--ink); color: var(--paper); padding: 20px 22px; transform: rotate(-1.5deg); }
+  .bugs .lbl { color: var(--accent); }
+  .bugs ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.6; }
+  .talks ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 2px 4px; }
+  .talks li { font-size: clamp(22px, 2.8vw, 36px); font-weight: 800; letter-spacing: -0.03em; }
+  .talks li::after { content: ' /'; color: var(--accent-text); font-weight: 400; }
+  .talks li:last-child::after { content: ''; }
+  .connector { margin: 18px 0 0; font-size: 20px; font-weight: 600; }
+  .connector .hand { font-family: var(--hand); font-size: 30px; background: var(--accent); padding: 0 6px; }
+  .notes-top { padding-top: 64px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
   .ver { font-family: var(--mono); font-weight: 500; font-size: 0.32em; vertical-align: super; color: var(--ink); background: var(--accent); padding: 4px 10px; border-radius: 6px; letter-spacing: 0; }
   .sub { margin-bottom: 36px; }
   .summary { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px 12px 0 0; overflow: hidden; margin: 0; }

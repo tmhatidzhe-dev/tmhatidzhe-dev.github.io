@@ -1,48 +1,57 @@
 ---
 import Panda from '../components/Panda.astro';
-import { me, about } from '../data/site';
-interface Props { title?: string; noindex?: boolean }
-const { title, noindex = false } = Astro.props;
+import { me, about, profile, shelf, odds } from '../data/site';
+interface Props { title?: string; noindex?: boolean; wide?: boolean }
+const { title, noindex = false, wide = false } = Astro.props;
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/about', label: 'About' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/learning', label: 'Learning' },
-  { href: '/bookshelf', label: 'Bookshelf' },
-  { href: '/workbench', label: 'Workbench' },
-  { href: '/odds-and-ends', label: 'Odds & ends' },
+  { href: '/about', label: 'about' },
+  { href: '/projects', label: 'projects' },
+  { href: '/learning', label: 'learning' },
+  { href: '/bookshelf', label: 'bookshelf' },
+  { href: '/workbench', label: 'workbench' },
+  { href: '/odds-and-ends', label: 'odds & ends' },
 ];
+const reading = [...shelf.filter((s) => s.status === 'reading').map((s) => s.title), ...odds.books.filter((b) => b.status === 'reading').map((b) => b.title)];
+const ticker = [
+  reading.length ? `now reading: ${reading.join(' ✦ ')}` : '',
+  `thinking about: ${profile.thinking.slice(0, 3).join(', ')}`,
+  `on the turntable: ${profile.nowPlaying || 'coming soon'}`,
+  'status: public beta',
+].filter(Boolean).join(' ✦ ') + ' ✦ ';
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title ? `${title} · ${me.name}` : me.name}</title>
+  <title>{title ? `${title} · ${me.name}` : `${me.name} · ${me.role}`}</title>
   {noindex && <meta name="robots" content="noindex, nofollow" />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <div class="ticker" aria-hidden="true"><div class="run"><span>{ticker}</span><span>{ticker}</span></div></div>
   <header class="site-header">
-    <a href="/" class="wordmark">{me.name}<span class="cursor"></span></a>
+    <a href="/" class="wordmark">{me.name.toUpperCase()}<span class="dot">.</span><sup>β</sup></a>
     <nav>
       {nav.map((n) => (
         <a href={n.href} class={path.startsWith(n.href) ? 'active' : ''}>{n.label}</a>
       ))}
     </nav>
+    <slot name="header-extra" />
   </header>
-  <main><slot /></main>
+  <main class={wide ? 'wide' : ''}><slot /></main>
   <footer class="site-footer">
     <span>
-      © {new Date().getFullYear()} {me.name}{about.version && ` · ${about.version}`}
+      © {new Date().getFullYear()} {me.name.toLowerCase()} · build v2027-beta
       <button class="panda-hide" data-panda aria-label="A small surprise">
         <svg viewBox="0 0 14 12" aria-hidden="true"><circle cx="3" cy="3" r="2.3" fill="currentColor" /><circle cx="11" cy="3" r="2.3" fill="currentColor" /><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.2" /><circle cx="5" cy="6.5" r="1.2" fill="currentColor" /><circle cx="9" cy="6.5" r="1.2" fill="currentColor" /></svg>
       </button>
     </span>
     <span>
-      {me.email ? <a href={`mailto:${me.email}`}>{me.email}</a> : <span>Contact details coming soon</span>}
+      {me.email ? <a href={`mailto:${me.email}`}>{me.email}</a> : <span>contact details coming soon</span>}
       {me.links.map((l) => <a href={l.href}>{l.label}</a>)}
     </span>
   </footer>
@@ -54,18 +63,19 @@ const nav = [
   /* Design rule: the code font is for small labels and dates only.
      Headlines and paragraphs use the regular font, so the site reads easily for everyone. */
   :root {
-    --paper: #ffffff;
-    --ink: #161816;
-    --muted: #666c66;
-    --line: #e3e6e1;
-    --card: #f6f7f4;
-    --accent: #a8ea45;        /* lime: fills, buttons, highlights */
-    --accent-text: #3a780b;   /* dark green: text, links, outlines */
-    --accent-dim: #a8ea4555;
+    --paper: #f4f0e6;         /* warm desk cream */
+    --ink: #111111;
+    --muted: #6d675c;
+    --line: #ddd6c6;
+    --card: #fbf9f3;
+    --accent: #f5ef4a;        /* yellow: fills, buttons, highlights */
+    --accent-text: #b5391a;   /* red-orange: text, links, outlines */
+    --accent-dim: #f5ef4a99;
     --star: #e2a72e;
     --sans: 'Inter Tight', system-ui, sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, monospace;
     --serif: 'Instrument Serif', Georgia, serif;
+    --hand: 'Caveat', cursive;
     --max: 1120px;
     --added-bg: #e7f5dc;   --added: #2f6b10;
     --changed-bg: #fbf1d4; --changed: #8a6200;
@@ -81,6 +91,13 @@ const nav = [
   }
   ::selection { background: var(--accent); color: var(--ink); }
   main { flex: 1; width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+  main.wide { max-width: none; padding: 0; }
+
+  .ticker { background: var(--ink); color: var(--accent); font-family: var(--mono); font-size: 12px; overflow: hidden; white-space: nowrap; padding: 7px 0; }
+  .ticker .run { display: inline-flex; animation: tick 50s linear infinite; }
+  .ticker span { padding-right: 0; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker .run { animation: none; } }
   a { color: inherit; }
   .acc { color: var(--accent-text); }
 
@@ -88,24 +105,24 @@ const nav = [
     width: 100%; max-width: var(--max); margin: 0 auto; padding: 22px 28px;
     display: flex; justify-content: space-between; align-items: center; gap: 16px;
   }
-  .wordmark { text-decoration: none; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; letter-spacing: -0.01em; }
-  .cursor { display: inline-block; width: 9px; height: 18px; background: var(--accent); margin-left: 5px; animation: blink 1.1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
-  .site-header nav { display: flex; gap: 24px; flex-wrap: wrap; }
-  .site-header nav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; }
-  .site-header nav a:hover, .site-header nav a.active { color: var(--ink); }
-  .site-header nav a.active { box-shadow: inset 0 -2px 0 var(--accent-text); }
-  .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; margin-top: 96px; flex-wrap: wrap; }
+  .wordmark { text-decoration: none; font-weight: 900; font-size: 24px; letter-spacing: -0.05em; }
+  .wordmark .dot { color: var(--accent-text); }
+  .wordmark sup { font-size: 12px; color: var(--accent-text); margin-left: 2px; letter-spacing: 0; }
+  .site-header nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; font-family: var(--mono); font-size: 13px; }
+  .site-header nav a { text-decoration: none; color: var(--ink); padding: 5px 9px; border-radius: 4px; }
+  .site-header nav a:hover { background: var(--accent); }
+  .site-header nav a.active { background: var(--ink); color: var(--accent); }
+  .site-footer { max-width: none; background: var(--ink); color: var(--accent); font-family: var(--mono); font-size: 12px; margin-top: 96px; flex-wrap: wrap; padding: 18px 32px; }
   .site-footer > span { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
   .site-footer a { text-decoration: none; }
-  .site-footer a:hover { color: var(--accent-text); }
+  .site-footer a:hover { text-decoration: underline; }
+  .site-footer .panda-hide { color: var(--accent); }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim); margin-right: -8px; }
 
   /* shared building blocks */
   .page-top { padding: 72px 0 48px; }
   .kicker { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); margin: 0; }
-  .title { font-family: var(--sans); font-weight: 600; font-size: clamp(44px, 7vw, 88px); letter-spacing: -0.04em; line-height: 1; margin: 14px 0 14px; }
+  .title { font-family: var(--sans); font-weight: 800; font-size: clamp(44px, 7vw, 88px); letter-spacing: -0.04em; line-height: 1; margin: 14px 0 14px; }
   .title .dim { color: var(--muted); }
   .sub { color: var(--muted); font-size: 19px; margin: 0; max-width: 56ch; }
   .section-h { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 72px 0 18px; display: flex; gap: 12px; align-items: center; font-weight: 500; }
@@ -121,7 +138,7 @@ const nav = [
   .k-deprecated { background: #eeeeee; color: #8a8a8a; text-decoration: line-through; }
   .k-planned { border: 1px dashed var(--muted); color: var(--muted); }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 0; box-shadow: 3px 3px 0 var(--ink);
     background: var(--accent); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px;
   }
   .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
