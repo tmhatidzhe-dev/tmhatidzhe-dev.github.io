@@ -80,6 +80,8 @@ export const shelf: ShelfItem[] = [
   { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading' },
   { type: 'book', title: 'Letters to Milena', author: 'Franz Kafka', year: '1952', topics: ['literature'], status: 'reading' },
   { type: 'book', title: 'On the Shortness of Life', author: 'Seneca', year: 'c. 49 AD', topics: ['philosophy'], status: 'reading' },
+  { type: 'paper', title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', author: 'Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, Margaret Mitchell', year: '2021', topics: ['ai'], status: 'reading', link: 'https://dl.acm.org/doi/10.1145/3442188.3445922' },
+  { type: 'paper', title: 'Attention Is All You Need', author: 'Ashish Vaswani et al.', year: '2017', topics: ['ai'], status: 'reading', link: 'https://arxiv.org/abs/1706.03762' },
 ];
 export const shelfTopics = [...new Set(shelf.flatMap((s) => s.topics))];
 
