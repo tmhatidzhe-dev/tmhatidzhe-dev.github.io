@@ -139,6 +139,11 @@ export const olWork = (key: string) => `https://openlibrary.org/works/${key}`;
 
 export const shelf: ShelfItem[] = [
   { type: 'book', title: 'Chip War', author: 'Chris Miller', year: '2022', topics: ['technology'], status: 'read', favourite: true, rating: 5, cover: olCoverIsbn('9781982172008'), link: 'https://openlibrary.org/isbn/9781982172008' },
+  { type: 'book', title: 'Supremacy', author: 'Parmy Olson', year: '2024', topics: ['ai'], status: 'read', cover: olCoverIsbn('9781250337740'), link: 'https://openlibrary.org/isbn/9781250337740' },
+  { type: 'book', title: 'The Age of AI', author: 'Henry Kissinger, Eric Schmidt, Daniel Huttenlocher', year: '2021', topics: ['ai'], status: 'read', cover: olCoverIsbn('9780316273800'), link: 'https://openlibrary.org/isbn/9780316273800' },
+  { type: 'book', title: 'If Anyone Builds It, Everyone Dies', author: 'Eliezer Yudkowsky, Nate Soares', year: '2025', topics: ['ai safety'], status: 'read', cover: olCoverIsbn('9780316595643'), link: 'https://openlibrary.org/isbn/9780316595643' },
+  { type: 'book', title: 'Human Rights, Robot Wrongs', author: 'Susie Alegre', year: '2024', topics: ['ai', 'society'], status: 'read', cover: olCoverIsbn('9781805461296'), link: 'https://openlibrary.org/isbn/9781805461296' },
+  { type: 'book', title: 'Femonomics', author: 'Corinne Low', year: '2025', topics: ['economics'], status: 'read', cover: olCoverIsbn('9781399737609'), link: 'https://openlibrary.org/isbn/9781399737609' },
   { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading', cover: olCover(15092439), link: olWork('OL42453624W') },
   { type: 'paper', title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', author: 'Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, Margaret Mitchell', year: '2021', topics: ['ai'], status: 'reading', link: 'https://dl.acm.org/doi/10.1145/3442188.3445922' },
   { type: 'paper', title: 'Attention Is All You Need', author: 'Ashish Vaswani et al.', year: '2017', topics: ['ai'], status: 'reading', link: 'https://arxiv.org/abs/1706.03762' },
@@ -175,6 +180,7 @@ export const odds = {
   books: [
     { title: 'Letters to Milena', author: 'Franz Kafka', status: 'reading', cover: olCover(15271406), link: olWork('OL26751518W') },
     { title: 'On the Shortness of Life', author: 'Seneca', status: 'reading', cover: olCover(9199824), link: olWork('OL20557860W') },
+    { title: 'Girls That Invest', author: 'Simran Kaur', status: 'read', cover: olCoverIsbn('9781119893783'), link: 'https://openlibrary.org/isbn/9781119893783' },
   ] as { title: string; author: string; status: 'reading' | 'read' | 'tbr'; note?: string; notes?: string[]; rating?: number; cover?: string; link?: string }[],
   film: {
     intro: 'I shoot on film.',
