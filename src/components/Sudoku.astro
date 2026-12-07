@@ -155,8 +155,10 @@ const { style } = Astro.props;
       else msg.textContent = ' ';
       if (cur.every((v, i) => v === sol[i])) {
         done = true;
-        msg.textContent = `solved in ${timeEl.textContent} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}. coffee earned.`;
+        msg.innerHTML = `<span class="mini-eclipse" aria-hidden="true"><i></i></span> solved in ${timeEl.textContent} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}. you just eclipsed me.`;
         dialog!.classList.add('solved');
+        // tell the 3D room (if it's there) to throw an eclipse
+        window.dispatchEvent(new CustomEvent('sudoku:solved'));
         sel = -1;
       }
       render();
@@ -241,4 +243,10 @@ const { style } = Astro.props;
   .sd-msg { margin: 12px 0 0; font-size: 12px; color: #6d675c; min-height: 1.4em; }
   .sudoku-dialog.solved .sd-grid { border-color: #2f6b10; box-shadow: 0 0 0 4px #f5ef4a; }
   .sudoku-dialog.solved .sd-msg { color: #111; font-weight: 700; }
+  /* a tiny eclipse next to the message */
+  .mini-eclipse { position: relative; display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: -6px; margin-right: 6px; background: radial-gradient(circle at 40% 40%, #fff6dc, #d9d4c7); box-shadow: 0 0 0 0 #ffd98a; animation: corona 3.2s ease-in-out forwards; }
+  .mini-eclipse i { position: absolute; top: 0; left: -26px; width: 22px; height: 22px; border-radius: 50%; background: #111; animation: pass 3.2s ease-in-out forwards; }
+  @keyframes pass { 0% { left: -26px; } 45%, 60% { left: 0; } 100% { left: 0; } }
+  @keyframes corona { 0%, 40% { box-shadow: 0 0 0 0 #ffd98a00; } 55%, 100% { box-shadow: 0 0 10px 4px #ffd98acc; } }
+  @media (prefers-reduced-motion: reduce) { .mini-eclipse, .mini-eclipse i { animation: none; } .mini-eclipse i { left: 0; } }
 </style>

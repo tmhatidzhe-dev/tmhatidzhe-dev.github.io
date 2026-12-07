@@ -1053,6 +1053,50 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     },
   });
 
+  // ---------- sudoku celebration: a total eclipse of the moon lamp ----------
+  const ecShadow = new THREE.Mesh(new THREE.SphereGeometry(0.104, 48, 32), new THREE.MeshBasicMaterial({ color: '#050403' }));
+  ecShadow.visible = false; scene.add(ecShadow);
+  const coronaTex = canvasTexture(256, 256, (c, w) => {
+    const g = c.createRadialGradient(w / 2, w / 2, w * 0.18, w / 2, w / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,240,210,0)'); g.addColorStop(0.08, 'rgba(255,244,220,0.95)'); g.addColorStop(0.22, 'rgba(255,214,150,0.45)'); g.addColorStop(1, 'rgba(255,190,110,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, w);
+  });
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: coronaTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  corona.scale.set(0.5, 0.5, 1); corona.position.copy(moonCentre).add(new THREE.Vector3(0, 0, 0.14)); scene.add(corona);
+  let eclipseT = -1; // seconds since the eclipse started, -1 when idle
+  let dim = 1;
+  const MOON_VIEW = { pos: new THREE.Vector3(moonCentre.x + 0.05, moonCentre.y + 0.12, moonCentre.z + 1.05), target: moonCentre.clone() };
+  window.addEventListener('sudoku:solved', onSolved);
+  function onSolved() {
+    if (eclipseT >= 0) return;
+    setTimeout(() => {
+      document.querySelector<HTMLDialogElement>('.sudoku-dialog')?.close();
+      flyTo(MOON_VIEW.pos, MOON_VIEW.target, true);
+      eclipseT = 0;
+    }, 2600);
+  }
+  // shadow position (0 = off to the left, 1 = covering the moon, 2 = off to the right) and darkness over time
+  const eclipseAt = (t: number) => {
+    const ease = (x: number) => x * x * (3 - 2 * x);
+    if (t < 1) return { pos: 0, dark: 0 };                        // camera gliding in
+    if (t < 4) { const k = ease((t - 1) / 3); return { pos: k, dark: k }; }
+    if (t < 7) return { pos: 1, dark: 1 };                        // totality
+    if (t < 10) { const k = ease((t - 7) / 3); return { pos: 1 + k, dark: 1 - k }; }
+    return null;
+  };
+  const stepEclipse = (dt: number) => {
+    if (eclipseT < 0) { dim = 1; return; }
+    const before = eclipseT;
+    eclipseT += dt;
+    const st = eclipseAt(eclipseT);
+    if (!st) { eclipseT = -1; ecShadow.visible = false; corona.material.opacity = 0; dim = 1; unfocus(); return; }
+    ecShadow.visible = eclipseT >= 1;
+    ecShadow.position.set(moonCentre.x + (st.pos - 1) * 0.26, moonCentre.y + (st.pos - 1) * 0.04, moonCentre.z + 0.11);
+    dim = 1 - 0.9 * st.dark;
+    corona.material.opacity = Math.max(0, (st.dark - 0.85) / 0.15) * 0.95;
+    if (before < 4.3 && eclipseT >= 4.3) toast("you just eclipsed me. coffee's on me.", { href: data.calendly, text: 'claim your coffee →', soon: 'coffee-chat booking link coming soon' });
+  };
+
   // ---------- interaction ----------
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
@@ -1174,6 +1218,14 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     fill.intensity = 0.16 * (0.4 + 0.6 * lampLevel);
     (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.08 + 0.67 * lampLevel;
     candleLight.intensity = (lightsDown ? 1.8 : 0.45) * flick;
+    stepEclipse(dt);
+    if (dim < 1) {
+      lampLight.intensity *= dim; wallWash.intensity *= dim; key.intensity *= dim; fill.intensity *= 0.15 + 0.85 * dim;
+      shelfLight.intensity = 0.9 * dim;
+      (bulb.material as THREE.MeshStandardMaterial).emissiveIntensity *= dim;
+    } else shelfLight.intensity = 0.9;
+    scene.environmentIntensity = 0.1 * (0.15 + 0.85 * dim);
+    renderer.toneMappingExposure = 1.15 * (0.6 + 0.4 * dim);
     if (fly) {
       fly.t = Math.min(1, fly.t + dt / 0.9);
       const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
@@ -1192,6 +1244,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     cancelAnimationFrame(raf);
     ro.disconnect(); io.disconnect();
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('sudoku:solved', onSolved);
     controls.dispose();
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
