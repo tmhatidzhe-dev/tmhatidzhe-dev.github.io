@@ -128,9 +128,9 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.1;
 
-  const camera = new THREE.PerspectiveCamera(37, 1, 0.05, 20);
-  const HOME_POS = new THREE.Vector3(0.1, 1.8, 3.05);
-  const HOME_TARGET = new THREE.Vector3(-0.28, 1.1, -0.15);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 20);
+  const HOME_POS = new THREE.Vector3(-0.15, 2.0, 3.55);
+  const HOME_TARGET = new THREE.Vector3(-0.12, 1.02, 0.12);
   camera.position.copy(HOME_POS);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -164,42 +164,85 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.5);
   scene.add(floor);
 
-  // ---------- desk (simple version, replaced by the real table once it loads) ----------
+  // ---------- the desk: L-shaped, dark cherry, brass hardware ----------
+  // main run along the wall (x -1.35..1.35), the L arm comes towards the room on the right (z 0.475..1.35)
   const deskGroup = new THREE.Group(); scene.add(deskGroup);
-  const deskWood = woodTexture('#7a4a26', 'rgba(35,16,5,1)');
-  deskWood.repeat.set(2, 1);
-  const deskMat = std({ map: deskWood, roughness: 0.48, color: '#c48b5c' });
-  const top = mesh(new THREE.BoxGeometry(2.7, 0.05, 0.95), deskMat);
-  top.position.set(0, DESK_Y - 0.025, 0); deskGroup.add(top);
-  const apronMat = std({ map: deskWood, roughness: 0.55, color: '#8e5b35' });
-  for (const [x0, x1] of [[-1.3, 0.29], [1.21, 1.3]]) {
-    const ap = mesh(new THREE.BoxGeometry(x1 - x0, 0.16, 0.04), apronMat); ap.position.set((x0 + x1) / 2, DESK_Y - 0.13, 0.44); deskGroup.add(ap);
-  }
-  for (const x of [-1.27, 1.27]) for (const z of [-0.42, 0.42]) {
-    const leg = mesh(new THREE.BoxGeometry(0.06, DESK_Y - 0.05, 0.06), std({ map: deskWood, roughness: 0.55, color: '#8e5b35' }));
-    leg.position.set(x, (DESK_Y - 0.05) / 2, z); deskGroup.add(leg);
-  }
-  // drawer fronts with handles
-  // left drawer (closed for good)
-  const drL = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' }));
-  drL.position.set(-0.75, DESK_Y - 0.13, 0.466); deskGroup.add(drL);
-  const hdL = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 }));
-  hdL.position.set(-0.75, DESK_Y - 0.13, 0.48); deskGroup.add(hdL);
-  // right drawer: slides open, my glasses are inside
+  const cherryTex = woodTexture('#5a2716', 'rgba(20,6,2,1)'); cherryTex.repeat.set(2, 1);
+  const cherry = std({ map: cherryTex, roughness: 0.42, color: '#b46a48' });
+  const cherryDark = std({ map: cherryTex, roughness: 0.5, color: '#8a4c33' });
+  const brass = std({ color: '#c9a35a', metalness: 0.9, roughness: 0.28 });
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material = cherry, parent: THREE.Object3D = deskGroup) => {
+    const b = mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); parent.add(b); return b;
+  };
+  const TOP = 0.045, FRONT = 0.475, ARM_X0 = 0.75, ARM_X1 = 1.35, ARM_Z1 = 1.35;
+  // tops with a thin moulded edge
+  box(2.7, TOP, 0.95, 0, DESK_Y - TOP / 2, 0);
+  box(ARM_X1 - ARM_X0, TOP, ARM_Z1 - FRONT, (ARM_X0 + ARM_X1) / 2, DESK_Y - TOP / 2, (FRONT + ARM_Z1) / 2);
+  box(2.1, 0.012, 0.012, -0.3, DESK_Y - TOP - 0.006, FRONT + 0.002, cherryDark);
+  box(0.012, 0.012, ARM_Z1 - FRONT, ARM_X0 - 0.002, DESK_Y - TOP - 0.006, (FRONT + ARM_Z1) / 2, cherryDark);
+  box(ARM_X1 - ARM_X0, 0.012, 0.012, (ARM_X0 + ARM_X1) / 2, DESK_Y - TOP - 0.006, ARM_Z1 + 0.002, cherryDark);
+  // a recessed panel with a brass ring pull, facing +z (front) or -x (towards the knee space)
+  const panelFront = (w: number, h: number, x: number, y: number, z: number, face: 'z' | '-x', handle: 'ring' | 'bar' | 'knob' = 'ring', parent: THREE.Object3D = deskGroup) => {
+    const g = new THREE.Group();
+    box(w, h, 0.018, 0, 0, 0, cherry, g);
+    box(w - 0.05, h - 0.05, 0.008, 0, 0, 0.011, cherryDark, g);
+    if (handle === 'ring') { const r = mesh(new THREE.TorusGeometry(0.016, 0.003, 8, 20), brass); r.position.set(0, h / 2 - 0.045, 0.022); g.add(r); const k = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.01, 12), brass); k.rotation.x = Math.PI / 2; k.position.set(0, h / 2 - 0.03, 0.02); g.add(k); }
+    if (handle === 'bar') { const b = mesh(new THREE.BoxGeometry(Math.min(0.14, w * 0.4), 0.012, 0.016), brass); b.position.set(0, 0, 0.022); g.add(b); }
+    if (handle === 'knob') { const k = mesh(new THREE.SphereGeometry(0.011, 16, 12), brass); k.position.set(0, 0, 0.024); g.add(k); }
+    g.position.set(x, y, z);
+    if (face === '-x') g.rotation.y = -Math.PI / 2;
+    parent.add(g); return g;
+  };
+  // left pedestal: carcass, two drawers over a cabinet door
+  box(0.56, DESK_Y - TOP, 0.9, -1.05, (DESK_Y - TOP) / 2, 0.0);
+  panelFront(0.52, 0.12, -1.05, DESK_Y - TOP - 0.075, FRONT, 'z', 'bar');
+  panelFront(0.52, 0.12, -1.05, DESK_Y - TOP - 0.205, FRONT, 'z', 'bar');
+  panelFront(0.52, 0.4, -1.05, 0.245, FRONT, 'z', 'ring');
+  box(0.6, 0.04, 0.92, -1.05, 0.02, 0.0, cherryDark); // plinth
+  // right end of the main run: a side panel under the corner
+  box(0.03, DESK_Y - TOP, 0.9, ARM_X1 - 0.015, (DESK_Y - TOP) / 2, 0.0);
+  // L arm pedestal at the far end: drawers facing the knee space, a door on its end
+  box(0.56, DESK_Y - TOP, 0.5, 1.05, (DESK_Y - TOP) / 2, 1.08);
+  box(0.6, 0.04, 0.52, 1.05, 0.02, 1.08, cherryDark);
+  [0, 1, 2].forEach((k) => panelFront(0.46, 0.18, ARM_X0 + 0.02, DESK_Y - TOP - 0.11 - k * 0.205, 1.08, '-x', 'bar'));
+  panelFront(0.52, 0.62, 1.05, 0.35, ARM_Z1 - 0.01, 'z', 'ring');
+  // modesty panel at the back of the knee space
+  box(1.5, 0.4, 0.02, 0.0, DESK_Y - TOP - 0.2, -0.4, cherryDark);
+  // centre pencil drawer (above the knee space) - it opens, my glasses are in it
+  const DRAWER_X = 0.0, DRAWER_Y = DESK_Y - TOP - 0.05, DRAWER_Z = FRONT - 0.004;
   const drawer = new THREE.Group();
-  const drawerWood = std({ map: deskWood, roughness: 0.55, color: '#8a5a33' });
-  const dFront = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' })); dFront.position.set(0, 0, 0); drawer.add(dFront);
-  const dHandle = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 })); dHandle.position.set(0, 0, 0.014); drawer.add(dHandle);
-  const dBottom = mesh(new THREE.BoxGeometry(0.86, 0.008, 0.38), drawerWood); dBottom.position.set(0, -0.045, -0.196); drawer.add(dBottom);
-  for (const sx of [-0.425, 0.425]) { const side = mesh(new THREE.BoxGeometry(0.01, 0.09, 0.38), drawerWood); side.position.set(sx, -0.005, -0.196); drawer.add(side); }
-  const dBack = mesh(new THREE.BoxGeometry(0.86, 0.09, 0.01), drawerWood); dBack.position.set(0, -0.005, -0.38); drawer.add(dBack);
-  const felt = mesh(new THREE.BoxGeometry(0.84, 0.003, 0.36), std({ color: '#3d4a3a', roughness: 1 })); felt.position.set(0, -0.039, -0.196); drawer.add(felt);
-  drawer.position.set(0.75, DESK_Y - 0.13, 0.466);
+  const dFront = mesh(new THREE.BoxGeometry(0.6, 0.075, 0.018), cherry); drawer.add(dFront);
+  const dInset = mesh(new THREE.BoxGeometry(0.56, 0.045, 0.008), cherryDark); dInset.position.z = 0.011; drawer.add(dInset);
+  const dHandle = mesh(new THREE.BoxGeometry(0.14, 0.012, 0.016), brass); dHandle.position.set(0, 0, 0.024); drawer.add(dHandle);
+  const drawerWood = std({ map: cherryTex, roughness: 0.55, color: '#7a4630' });
+  const dBottom = mesh(new THREE.BoxGeometry(0.56, 0.006, 0.36), drawerWood); dBottom.position.set(0, -0.032, -0.19); drawer.add(dBottom);
+  for (const sx of [-0.28, 0.28]) { const side = mesh(new THREE.BoxGeometry(0.01, 0.06, 0.36), drawerWood); side.position.set(sx, -0.005, -0.19); drawer.add(side); }
+  const dBack = mesh(new THREE.BoxGeometry(0.56, 0.06, 0.01), drawerWood); dBack.position.set(0, -0.005, -0.37); drawer.add(dBack);
+  const felt = mesh(new THREE.BoxGeometry(0.54, 0.003, 0.34), std({ color: '#3d4a3a', roughness: 1 })); felt.position.set(0, -0.028, -0.19); drawer.add(felt);
+  drawer.position.set(DRAWER_X, DRAWER_Y, DRAWER_Z);
   deskGroup.add(drawer);
   let drawerOpen = false, drawerPos = 0;
   const drawerLight = new THREE.PointLight('#ffe2b8', 0, 0.8, 2);
-  drawerLight.position.set(0.8, DESK_Y - 0.06, 0.78); scene.add(drawerLight);
-  // desk mat
+  drawerLight.position.set(DRAWER_X, DESK_Y - 0.01, DRAWER_Z + 0.32); scene.add(drawerLight);
+
+  // ---------- hutch organiser in the back corner ----------
+  const hutch = new THREE.Group();
+  const HW = 0.56, HH = 0.3, HD = 0.24;
+  box(HW, 0.018, HD, 0, HH, 0, cherry, hutch);
+  box(HW, 0.012, HD, 0, 0.006, 0, cherry, hutch);
+  for (const hx of [-HW / 2 + 0.009, HW / 2 - 0.009, -0.07]) box(0.018, HH, HD, hx, HH / 2, 0, cherry, hutch);
+  box(HW, HH, 0.01, 0, HH / 2, -HD / 2 + 0.005, cherryDark, hutch);
+  box(HW / 2 + 0.06, 0.012, HD - 0.01, 0.13, 0.15, 0.005, cherry, hutch);
+  // two little drawers on the right, cubbies with letters and paper on the left
+  panelFront(0.32, 0.12, 0.13, 0.08, HD / 2, 'z', 'knob', hutch);
+  panelFront(0.32, 0.12, 0.13, 0.225, HD / 2, 'z', 'knob', hutch);
+  const paperMat = std({ color: '#f1ece0', roughness: 0.9 }), envMat = std({ color: '#d9c7a3', roughness: 0.9 });
+  for (let k = 0; k < 6; k++) { const p = mesh(new THREE.BoxGeometry(0.17, 0.003, 0.2), k % 2 ? envMat : paperMat); p.position.set(-0.165 + rand(-0.005, 0.005), 0.016 + k * 0.004, 0.0); p.rotation.y = rand(-0.05, 0.05); hutch.add(p); }
+  for (let k = 0; k < 4; k++) { const e = mesh(new THREE.BoxGeometry(0.004, 0.11, 0.16), k % 2 ? paperMat : envMat); e.position.set(-0.22 + k * 0.035, 0.2, 0.0); e.rotation.z = 0.12; hutch.add(e); }
+  hutch.position.set(1.04, DESK_Y, -0.3);
+  scene.add(hutch);
+  interactive(hutch, { label: 'the organiser · letters, notes, things to reply to' });
+
   // the desk has two sides: a cream felt mat for hobbies (left), a dark leather mat for work (right)
   const feltTex = noiseTexture([216, 205, 184], 22, 256); feltTex.repeat.set(3, 2);
   const hobbyMat = mesh(new THREE.BoxGeometry(1.15, 0.003, 0.66), std({ map: feltTex, roughness: 1, color: '#e6dcc8' }), false, true);
@@ -982,13 +1025,29 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   ] as unknown as THREE.Material);
   kit.position.set(-0.19, ON + 0.015, -0.14); kit.rotation.y = 0.35; hwc.add(kit);
 
-  hwc.position.set(0.95, DESK_Y + 0.0005, -0.14);
-  hwc.rotation.y = -0.12;
+  hwc.position.set(1.05, DESK_Y + 0.0005, 0.92);
+  hwc.rotation.y = Math.PI / 2 + 0.06;
   scene.add(hwc);
   interactive(hwc, {
     label: 'the hardware corner · click to look closer',
-    focus: { pos: new THREE.Vector3(0.85, 1.15, 0.4), target: new THREE.Vector3(0.95, DESK_Y, -0.16), link: { href: '/workbench', text: 'open the workbench page →' } },
+    focus: { pos: new THREE.Vector3(0.45, 1.32, 1.55), target: new THREE.Vector3(1.05, DESK_Y, 0.9), link: { href: '/workbench', text: 'open the workbench page →' } },
   });
+
+  // ---------- magnifier ring lamp clamped over the hardware station ----------
+  const mag = new THREE.Group();
+  const magMetal = std({ color: '#d7d9dc', metalness: 0.8, roughness: 0.3 });
+  const clamp = mesh(new THREE.BoxGeometry(0.05, 0.06, 0.05), magMetal); clamp.position.set(0, 0.02, 0); mag.add(clamp);
+  const armA = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.05, 0), new THREE.Vector3(-0.02, 0.3, -0.02), new THREE.Vector3(-0.12, 0.42, 0.06), new THREE.Vector3(-0.26, 0.36, 0.2)]);
+  mag.add(mesh(new THREE.TubeGeometry(armA, 40, 0.007, 10, false), magMetal));
+  const head = new THREE.Group(); head.position.set(-0.28, 0.34, 0.22); head.rotation.x = -0.15; mag.add(head);
+  const housing = mesh(new THREE.TorusGeometry(0.075, 0.016, 16, 48), std({ color: '#e8e9eb', roughness: 0.4 })); housing.rotation.x = Math.PI / 2; head.add(housing);
+  const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.005, 8, 48), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff6e8', emissiveIntensity: 2.2 }));
+  ledRing.rotation.x = Math.PI / 2; ledRing.position.y = -0.012; head.add(ledRing);
+  const lensGlass = mesh(new THREE.CircleGeometry(0.06, 40), new THREE.MeshPhysicalMaterial({ color: '#eef6ff', roughness: 0.02, transmission: 0.95, thickness: 0.01, transparent: true, opacity: 0.35 }), false, false);
+  lensGlass.rotation.x = -Math.PI / 2; head.add(lensGlass);
+  const magLight = new THREE.PointLight('#fff3e2', 0.9, 1.1, 2); magLight.position.set(0, -0.05, 0); head.add(magLight);
+  mag.position.set(1.33, DESK_Y, 0.7);
+  scene.add(mag);
 
   // ---------- real models (CC0, polyhaven.com), swapped in once they've loaded ----------
   const gltf = new GLTFLoader();
@@ -1034,7 +1093,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
 
   // glasses: in the right-hand drawer, which visitors can open
   const glasses = new THREE.Group();
-  glasses.position.set(0.04, -0.036, -0.07);
+  glasses.position.set(0.02, -0.026, -0.08);
   drawer.add(glasses);
   load('round_spectacles').then((m) => {
     const b = new THREE.Box3().setFromObject(m);
@@ -1048,7 +1107,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     label: () => (drawerOpen ? 'close the drawer' : 'a drawer · open it?'),
     onClick: () => {
       drawerOpen = !drawerOpen;
-      if (drawerOpen) flyTo(new THREE.Vector3(0.74, 1.3, 1.18), new THREE.Vector3(0.8, DESK_Y - 0.17, 0.68), true);
+      if (drawerOpen) flyTo(new THREE.Vector3(DRAWER_X - 0.05, 1.28, 1.2), new THREE.Vector3(DRAWER_X, DRAWER_Y - 0.03, DRAWER_Z + 0.2), true);
       else unfocus();
     },
   });
@@ -1202,9 +1261,9 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     if (!visible || document.hidden) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     const playing = document.documentElement.classList.contains('record-playing');
-    drawerPos += ((drawerOpen ? 0.27 : 0) - drawerPos) * Math.min(1, dt * 6);
-    drawer.position.z = 0.466 + drawerPos;
-    drawerLight.intensity = (drawerPos / 0.27) * 0.9;
+    drawerPos += ((drawerOpen ? 0.28 : 0) - drawerPos) * Math.min(1, dt * 6);
+    drawer.position.z = DRAWER_Z + drawerPos;
+    drawerLight.intensity = (drawerPos / 0.28) * 0.9;
     if (playing && !reduced) record.rotation.y -= dt * 3.5;
     if (!reduced) bulb.rotation.y += dt * 0.05;
     armAngle += ((playing ? -0.36 : 0.18) - armAngle) * Math.min(1, dt * 2.2);
