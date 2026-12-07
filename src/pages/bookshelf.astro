@@ -1,19 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
 import Stars from '../components/Stars.astro';
-import { shelf, shelfTopics as topics, type ShelfItem } from '../data/site';
+import { shelf, shelfTopics as topics, slugify, type ShelfItem } from '../data/site';
+
+// Long write-ups: Markdown files in src/writing/, named after the title (see README.txt there).
+const writingFiles = import.meta.glob<{ Content: any; rawContent: () => string }>('../writing/*.md', { eager: true });
+const writing: Record<string, { Content: any }> = {};
+for (const [path, mod] of Object.entries(writingFiles)) {
+  // a file with only <!-- hints --> in it doesn't count yet
+  if (mod.rawContent().replace(/<!--[\s\S]*?-->/g, '').trim()) writing[path.split('/').pop()!.replace(/\.md$/, '')] = mod;
+}
 
 const typeName = { book: 'Book', article: 'Article', paper: 'Research paper' } as const;
 const statusName = { reading: 'Reading now', tbr: 'To be read', read: 'Read' } as const;
 const palette = ['#c2593f', '#3f6fc2', '#d9b44a', '#4f8f6a', '#8a5cc2', '#c24f7a', '#d8d2c2', '#2f6d68'];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-type Placed = ShelfItem & { id: string; color: string; h: number; w: number; sheets: number; shift: number; tilt: number };
+type Placed = ShelfItem & { id: string; slug: string; color: string; h: number; w: number; sheets: number; shift: number; tilt: number };
 const placed: Placed[] = shelf.map((item, i) => {
   const h = hash(item.title + i);
   return {
     ...item,
     id: `item-${i}`,
+    slug: slugify(item.title),
     color: palette[h % palette.length],
     // standing books and magazines
     h: item.type === 'book' ? 190 + (h % 60) : 165,
@@ -93,15 +102,26 @@ const intro = {
         </div>
       ))}
 
-      <div class="pulled panel" hidden>
-        {sh.items.map((f) => (
-          <article data-card={f.id} hidden>
+    </section>
+  ))}
+
+  <dialog class="book-pop" data-pop aria-label="Book details">
+    {placed.map((f) => {
+      const W = writing[f.slug]?.Content;
+      const notes = f.notes ?? [];
+      const readNext = f.readNext ?? [];
+      const research = f.research ?? [];
+      return (
+      <article data-card={f.id} data-slug={f.slug} class={`pop ${f.type}`} hidden>
+        <button class="pop-close" data-pop-close aria-label="Put it back">Put it back ×</button>
+        <div class="spread">
+          <div class="left">
             {f.type === 'paper' ? (
               <div class="cover page" aria-hidden="true">
                 <strong>{f.title}</strong>
                 <em>{f.author}</em>
                 <span class="abstract">Abstract</span>
-                <i></i><i></i><i></i><i></i><i class="short"></i>
+                <i></i><i></i><i></i><i></i><i></i><i class="short"></i>
               </div>
             ) : (
               <div class="cover-wrap">
@@ -112,35 +132,62 @@ const intro = {
                 {f.cover && <img class="cover-img" src={f.cover} alt={`Cover of ${f.title}`} loading="lazy" onerror="this.remove()" />}
               </div>
             )}
-            <div class="info">
-              <p class="meta">
-                <span class="chip on">{typeName[f.type]}</span>
-                <span>{f.year}</span>
-                {f.favourite && <span class="chip">favourite</span>}
-              </p>
-              <h3>{f.title}</h3>
-              <p class="by">{f.author}</p>
-              <Stars rating={f.rating} status={f.status} />
-              {f.note && (
-                <p class="why">
-                  <span>{f.status === 'read' ? 'Why it stuck with me' : f.status === 'reading' ? 'Why I picked it up' : 'Why it is on my list'}</span>
-                  {f.note}
-                </p>
-              )}
-              {f.notes && f.notes.length > 0 && (
-                <div class="my-notes">
-                  <span>My notes</span>
-                  <ul>{f.notes.map((n) => <li>{n}</li>)}</ul>
-                </div>
-              )}
-              {f.link && <a href={f.link} class="read" target="_blank" rel="noopener">{f.type === 'book' ? 'Find the book →' : 'Read it →'}</a>}
-            </div>
-            <button class="close" aria-label="Put it back">Put it back ×</button>
-          </article>
-        ))}
-      </div>
-    </section>
-  ))}
+            <p class="meta">
+              <span class="chip on">{typeName[f.type]}</span>
+              <span>{f.year}</span>
+              {f.favourite && <span class="chip">favourite</span>}
+            </p>
+            <h3>{f.title}</h3>
+            <p class="by">{f.author}</p>
+            <Stars rating={f.rating} status={f.status} />
+            {f.link && <a href={f.link} class="read" target="_blank" rel="noopener">{f.type === 'book' ? 'Find the book →' : 'Read it →'}</a>}
+          </div>
+
+          <div class="notepad" aria-label="My notes">
+            <span class="pad-label">scribbles</span>
+            {f.note && <p class="scribble lead">{f.note}</p>}
+            {notes.map((n, i) => <p class={`scribble s${i % 4}`}>{n}</p>)}
+            {!f.note && notes.length === 0 && (
+              <p class="scribble empty">{f.status === 'tbr' ? 'not opened yet. thoughts coming soon' : 'thoughts coming soon…'}</p>
+            )}
+          </div>
+        </div>
+
+        {f.type === 'paper' && (
+          <section class="writeup">
+            <span class="sec-label">The long read</span>
+            {W ? <div class="prose"><W /></div> : <p class="soon">My full write-up of this paper is coming soon.</p>}
+          </section>
+        )}
+        {f.type !== 'paper' && W && (
+          <section class="writeup">
+            <span class="sec-label">The long read</span>
+            <div class="prose"><W /></div>
+          </section>
+        )}
+
+        <div class="after">
+          <section>
+            <span class="sec-label">Reading list it led to</span>
+            {readNext.length ? (
+              <ol class="next">
+                {readNext.map((r) => (
+                  <li>{r.link ? <a href={r.link} target="_blank" rel="noopener">{r.title}</a> : <span>{r.title}</span>}{r.author && <em> · {r.author}</em>}</li>
+                ))}
+              </ol>
+            ) : <p class="soon">coming soon</p>}
+          </section>
+          <section>
+            <span class="sec-label">Rabbit holes to research</span>
+            {research.length ? (
+              <ul class="holes">{research.map((r) => <li>{r}</li>)}</ul>
+            ) : <p class="soon">coming soon</p>}
+          </section>
+        </div>
+      </article>
+      );
+    })}
+  </dialog>
 
   {shelf.length > 0 && (<>
   <h2 class="section-h">The full list</h2>
@@ -168,7 +215,7 @@ const intro = {
       <li data-status={s.status} data-type={s.type} data-topics={s.topics.join(' ')}>
         <span class={`k k-${s.type === 'book' ? 'added' : s.type === 'article' ? 'fixed' : 'changed'}`}>{typeName[s.type]}</span>
         <div class="main">
-          <p class="lt">{s.link ? <a href={s.link}>{s.title}</a> : s.title} {s.favourite && <span class="star" title="Favourite">★</span>}</p>
+          <p class="lt"><button class="open-pop" data-open={s.id}>{s.title}</button> {s.favourite && <span class="star" title="Favourite">★</span>}</p>
           {s.note && <p class="ln">{s.note}</p>}
         </div>
         <div class="side">
@@ -187,26 +234,31 @@ const intro = {
   // Runs on every page view (pages are swapped in without a full reload).
   document.addEventListener('astro:page-load', () => {
     if (!document.querySelector('.case')) return; // not this page
-    // Take an item off the shelf: highlight it and show its card under that shelf.
-    const items = document.querySelectorAll<HTMLButtonElement>('[data-id]');
-    const pulled = document.querySelectorAll<HTMLElement>('.pulled');
-    const select = (id: string | null) => {
+    // Take an item off the shelf: it lifts out and its pop-up opens.
+    const pop = document.querySelector<HTMLDialogElement>('[data-pop]')!;
+    const items = document.querySelectorAll<HTMLButtonElement>('.case [data-id]');
+    const cards = pop.querySelectorAll<HTMLElement>('[data-card]');
+    const open = (id: string) => {
+      let slug = '';
+      cards.forEach((c) => { c.hidden = c.dataset.card !== id; if (!c.hidden) slug = c.dataset.slug!; });
       items.forEach((s) => s.classList.toggle('out', s.dataset.id === id));
-      pulled.forEach((p) => {
-        let any = false;
-        p.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => {
-          c.hidden = c.dataset.card !== id;
-          if (!c.hidden) any = true;
-        });
-        p.hidden = !any;
-      });
+      if (!pop.open) pop.showModal();
+      pop.scrollTop = 0;
+      history.replaceState(history.state, '', `#${slug}`); // shareable link straight to this book
     };
-    items.forEach((s) => s.addEventListener('click', () => {
-      select(s.classList.contains('out') ? null : s.dataset.id!);
-    }));
-    document.querySelectorAll('.pulled .close').forEach((b) => b.addEventListener('click', () => select(null)));
-    const first = document.querySelector<HTMLElement>('[data-shelf="reading"] [data-id]');
-    if (first) select(first.dataset.id!);
+    const close = () => pop.close();
+    pop.addEventListener('close', () => {
+      items.forEach((s) => s.classList.remove('out'));
+      history.replaceState(history.state, '', location.pathname);
+    });
+    items.forEach((s) => s.addEventListener('click', () => open(s.dataset.id!)));
+    document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open!)));
+    pop.querySelectorAll('[data-pop-close]').forEach((b) => b.addEventListener('click', close));
+    pop.addEventListener('click', (e) => { if (e.target === pop) close(); }); // click outside the card
+    // /bookshelf#chip-war opens that book straight away
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    const hit = fromHash && [...cards].find((c) => c.dataset.slug === fromHash);
+    if (hit) open(hit.dataset.card!);
 
     // Filters for the full list
     const state: Record<string, string> = { status: 'all', type: 'all', topic: 'all' };
@@ -297,11 +349,72 @@ const intro = {
   @media (prefers-reduced-motion: reduce) { .spine, .bundle { transition: none; } }
 
   /* the item taken off the shelf */
-  .pulled { margin-top: 22px; padding: 28px; position: relative; }
-  .pulled article { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: start; }
-  .pulled article[hidden], .pulled[hidden] { display: none; }
+  /* the pop-up */
+  .book-pop {
+    width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 0;
+    background: var(--paper); color: var(--ink); border-radius: 14px; overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: 10px 10px 0 #111, 0 40px 80px -20px #0008;
+  }
+  .book-pop[open] { animation: popIn .35s cubic-bezier(.2,1.2,.4,1); }
+  .book-pop::backdrop { background: #120c08b3; backdrop-filter: blur(3px); }
+  @keyframes popIn { from { transform: translateY(24px) scale(.97); opacity: 0; } }
+  .pop { position: relative; padding: 36px 40px 40px; }
+  .pop[hidden] { display: none; }
+  .pop-close { position: sticky; top: 0; float: right; z-index: 3; margin: -16px -16px 0 0; font: inherit; font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; }
+  .pop-close:hover { background: var(--accent); }
+  .spread { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 40px; align-items: start; clear: both; }
+  .left .cover-wrap, .left .cover { width: 100%; max-width: 240px; }
+  .left .cover-wrap { margin-bottom: 22px; transform: rotate(-2deg); }
+  .left .cover.page { margin-bottom: 22px; transform: rotate(-1.5deg); }
+  .left h3 { font-size: 28px; }
+
+  /* the scribbled notepad */
+  .notepad {
+    position: relative; min-height: 380px; padding: 34px 30px 30px 64px; border-radius: 3px;
+    background:
+      linear-gradient(90deg, #0000 46px, #e6a1a1 46px 48px, #0000 48px),
+      repeating-linear-gradient(180deg, #fffdf6 0 33px, #c8d6e8 33px 34px);
+    background-color: #fffdf6;
+    box-shadow: 0 1px 0 #0001, 0 18px 30px -18px #0006; transform: rotate(.6deg);
+  }
+  .notepad::before { content: ''; position: absolute; top: -10px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: #f5ef4acc; box-shadow: 0 1px 2px #0002; }
+  .pad-label { position: absolute; top: 8px; right: 16px; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: #8b98aa; }
+  .scribble { margin: 0; font-family: var(--hand); font-weight: 500; font-size: 25px; line-height: 34px; color: #1d2f5c; }
+  .scribble + .scribble { margin-top: 0; }
+  .scribble.lead { font-weight: 700; color: #b5391a; }
+  .scribble.s1 { transform: rotate(-.6deg); padding-left: 10px; }
+  .scribble.s2 { transform: rotate(.5deg); }
+  .scribble.s3 { transform: rotate(-.3deg); padding-left: 4px; }
+  .scribble.s0::before, .scribble.s2::before { content: '→ '; color: #b5391a; }
+  .scribble.empty { color: #9aa3b5; }
+
+  /* long write-up */
+  .sec-label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent-text); margin-bottom: 12px; }
+  .writeup { margin-top: 44px; padding-top: 28px; border-top: 2px solid var(--ink); }
+  .prose { max-width: 68ch; font-size: 18px; line-height: 1.65; }
+  .prose :global(h2) { font-family: var(--serif); font-weight: 400; font-size: 32px; letter-spacing: -0.01em; margin: 34px 0 8px; line-height: 1.1; }
+  .prose :global(h3) { font-size: 20px; margin: 24px 0 6px; }
+  .prose :global(p) { margin: 0 0 16px; }
+  .prose :global(blockquote) { margin: 20px 0; padding: 4px 0 4px 20px; border-left: 4px solid var(--accent); font-family: var(--serif); font-size: 24px; line-height: 1.3; }
+  .prose :global(a) { color: var(--accent-text); }
+  .prose :global(ul), .prose :global(ol) { padding-left: 22px; margin: 0 0 16px; }
+  .prose :global(code) { font-family: var(--mono); font-size: .85em; background: #0000000d; padding: 1px 5px; border-radius: 3px; }
+  .soon { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* what it led to */
+  .after { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 40px; padding-top: 24px; border-top: 1px dashed var(--line); }
+  .next { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+  .next li::marker { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+  .next a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+  .next em { font-style: normal; color: var(--muted); }
+  .holes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .holes li { background: var(--accent); color: #111; padding: 6px 12px 6px 24px; font-weight: 500; font-size: 15px; position: relative; box-shadow: 2px 2px 0 #111; }
+  .holes li::before { content: '↳'; position: absolute; left: 8px; }
+  .open-pop { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .open-pop:hover { color: var(--accent-text); text-decoration-color: currentColor; }
   .cover { aspect-ratio: 2 / 3; background: var(--c); border-radius: 3px 8px 8px 3px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 8px 0 10px -6px #0006, 0 20px 30px -16px #0005; color: #111; font-weight: 700; font-size: 15px; line-height: 1.15; }
-  .info :global(.stars) { display: flex; margin-bottom: 16px; }
+  .left :global(.stars) { display: flex; margin-bottom: 14px; }
+  .left .read { display: block; margin-top: 4px; }
   .cover-wrap { position: relative; }
   .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: 0 20px 30px -16px #0006; }
   .my-notes { margin-top: 18px; }
@@ -324,8 +437,6 @@ const intro = {
   .why { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.3; max-width: 46ch; }
   .why span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-text); margin-bottom: 6px; }
   .read { display: inline-block; margin-top: 18px; color: var(--accent-text); text-decoration: none; font-weight: 500; }
-  .close { position: absolute; top: 16px; right: 16px; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-  .close:hover { color: var(--ink); }
 
   /* full list */
   .filters + .filters { margin-top: -14px; }
@@ -342,7 +453,11 @@ const intro = {
   p.empty { color: var(--muted); padding: 20px 0; }
 
   @media (max-width: 760px) {
-    .pulled article { grid-template-columns: 1fr; }
+    .pop { padding: 28px 20px 28px; }
+    .spread, .after { grid-template-columns: 1fr; gap: 26px; }
+    .notepad { min-height: 0; padding-left: 52px; transform: none; }
+    .left .cover-wrap, .left .cover { max-width: 150px; }
+    .notepad { background: linear-gradient(90deg, #0000 36px, #e6a1a1 36px 38px, #0000 38px), repeating-linear-gradient(180deg, #fffdf6 0 33px, #c8d6e8 33px 34px); }
     .cover { width: 130px; }
     .list li { grid-template-columns: 1fr; gap: 6px; }
     .side { align-items: flex-start; }

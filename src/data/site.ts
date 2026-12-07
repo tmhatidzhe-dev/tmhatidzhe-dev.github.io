@@ -124,7 +124,11 @@ export type ShelfItem = {
   status: 'reading' | 'tbr' | 'read';
   favourite?: boolean;
   note?: string; // why you picked it up / why it stuck
-  notes?: string[]; // your notes: one line per idea that stuck with you
+  notes?: string[]; // your scribbles: one short thought per line, shown handwritten in the pop-up
+  readNext?: { title: string; author?: string; link?: string }[]; // reading list it led you to
+  research?: string[]; // topics you want to dig into because of it
+  // Longer write-up (made for research papers, works for books too): a Markdown file in
+  // src/writing/ named after the title, e.g. 'attention-is-all-you-need.md'. See src/writing/README.txt.
   rating?: number; // 1 to 5 stars. Only rate once you've finished it.
   cover?: string; // cover image, e.g. olCover(<Open Library cover ID>)
   link?: string;
@@ -192,3 +196,6 @@ export const odds = {
   // e.g. { word: 'Yakamoz', lang: 'Turkish', meaning: 'the reflection of the moon on water' }
   words: [] as { word: string; lang: string; meaning: string }[],
 };
+
+// File-name / link-friendly version of a title: 'Attention Is All You Need' -> 'attention-is-all-you-need'
+export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');

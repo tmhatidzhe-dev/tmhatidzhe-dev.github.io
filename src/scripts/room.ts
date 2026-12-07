@@ -17,7 +17,7 @@ export type RoomData = {
   casualBooks: { title: string; author: string; cover?: string }[];
   nonfiction: { title: string; author: string; cover?: string }[];
   papers: { title: string; author: string; year: string }[];
-  finished: { title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
+  finished: { href: string; title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
   hasEmail: boolean;
   calendly: string;
   chess: string;
@@ -857,7 +857,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       b.position.set(slot.x, slot.y + hgt / 2, -0.03);
     }
     shelfUnit.add(b);
-    interactive(b, { label: `${bk.title} — ${bk.author}${stars(bk.rating)}${bk.favourite ? ' · a favourite' : ''}`, onClick: () => go('/bookshelf') });
+    interactive(b, { label: `${bk.title} — ${bk.author}${stars(bk.rating)}${bk.favourite ? ' · a favourite' : ''}`, onClick: () => go(bk.href) });
   });
   if (finishedPapers.length) {
     // a magazine file of finished papers
