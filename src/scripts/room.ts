@@ -19,6 +19,10 @@ export type RoomData = {
   papers: { title: string; author: string; year: string }[];
   finished: { title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
   hasEmail: boolean;
+  calendly: string;
+  chess: string;
+  cameras: { name: string; year?: string; note?: string }[];
+  vinyl: { title: string; artist: string }[];
 };
 
 type Hit = { label: string | (() => string); onClick?: () => void; focus?: { pos: THREE.Vector3; target: THREE.Vector3; link?: { href: string; text: string } } };
@@ -96,6 +100,16 @@ function corkTexture() {
 export function initRoom(root: HTMLElement, data: RoomData) {
   const canvasHost = root.querySelector<HTMLElement>('[data-room-canvas]')!;
   const tip = root.querySelector<HTMLElement>('[data-room-tip]')!;
+  const toastEl = root.querySelector<HTMLElement>('[data-room-toast]')!;
+  const toast = (text: string, link?: { href: string; text: string; soon: string }) => {
+    toastEl.querySelector('[data-toast-text]')!.textContent = text;
+    const a = toastEl.querySelector<HTMLAnchorElement>('[data-toast-link]')!, soon = toastEl.querySelector<HTMLElement>('[data-toast-soon]')!;
+    a.hidden = !link?.href; soon.hidden = !link || !!link.href;
+    if (link?.href) { a.href = link.href; a.textContent = link.text; } else if (link) soon.textContent = link.soon;
+    toastEl.hidden = false;
+    toastEl.style.animation = 'none'; void toastEl.offsetWidth; toastEl.style.animation = '';
+  };
+  toastEl.querySelector('[data-toast-close]')!.addEventListener('click', () => { toastEl.hidden = true; });
   const back = root.querySelector<HTMLButtonElement>('[data-room-back]')!;
   const goBtn = root.querySelector<HTMLButtonElement>('[data-room-go]')!;
   let goHref = '';
@@ -157,22 +171,41 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const deskMat = std({ map: deskWood, roughness: 0.48, color: '#c48b5c' });
   const top = mesh(new THREE.BoxGeometry(2.7, 0.05, 0.95), deskMat);
   top.position.set(0, DESK_Y - 0.025, 0); deskGroup.add(top);
-  const apron = mesh(new THREE.BoxGeometry(2.6, 0.16, 0.04), std({ map: deskWood, roughness: 0.55, color: '#8e5b35' }));
-  apron.position.set(0, DESK_Y - 0.13, 0.44); deskGroup.add(apron);
+  const apronMat = std({ map: deskWood, roughness: 0.55, color: '#8e5b35' });
+  for (const [x0, x1] of [[-1.3, 0.29], [1.21, 1.3]]) {
+    const ap = mesh(new THREE.BoxGeometry(x1 - x0, 0.16, 0.04), apronMat); ap.position.set((x0 + x1) / 2, DESK_Y - 0.13, 0.44); deskGroup.add(ap);
+  }
   for (const x of [-1.27, 1.27]) for (const z of [-0.42, 0.42]) {
     const leg = mesh(new THREE.BoxGeometry(0.06, DESK_Y - 0.05, 0.06), std({ map: deskWood, roughness: 0.55, color: '#8e5b35' }));
     leg.position.set(x, (DESK_Y - 0.05) / 2, z); deskGroup.add(leg);
   }
   // drawer fronts with handles
-  for (const x of [-0.75, 0.75]) {
-    const dr = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' }));
-    dr.position.set(x, DESK_Y - 0.13, 0.466); deskGroup.add(dr);
-    const hd = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 }));
-    hd.position.set(x, DESK_Y - 0.13, 0.48); deskGroup.add(hd);
-  }
+  // left drawer (closed for good)
+  const drL = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' }));
+  drL.position.set(-0.75, DESK_Y - 0.13, 0.466); deskGroup.add(drL);
+  const hdL = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 }));
+  hdL.position.set(-0.75, DESK_Y - 0.13, 0.48); deskGroup.add(hdL);
+  // right drawer: slides open, my glasses are inside
+  const drawer = new THREE.Group();
+  const drawerWood = std({ map: deskWood, roughness: 0.55, color: '#8a5a33' });
+  const dFront = mesh(new THREE.BoxGeometry(0.9, 0.11, 0.012), std({ map: deskWood, roughness: 0.5, color: '#9a6338' })); dFront.position.set(0, 0, 0); drawer.add(dFront);
+  const dHandle = mesh(new THREE.BoxGeometry(0.16, 0.012, 0.02), std({ color: '#c9a66b', metalness: 0.8, roughness: 0.3 })); dHandle.position.set(0, 0, 0.014); drawer.add(dHandle);
+  const dBottom = mesh(new THREE.BoxGeometry(0.86, 0.008, 0.38), drawerWood); dBottom.position.set(0, -0.045, -0.196); drawer.add(dBottom);
+  for (const sx of [-0.425, 0.425]) { const side = mesh(new THREE.BoxGeometry(0.01, 0.09, 0.38), drawerWood); side.position.set(sx, -0.005, -0.196); drawer.add(side); }
+  const dBack = mesh(new THREE.BoxGeometry(0.86, 0.09, 0.01), drawerWood); dBack.position.set(0, -0.005, -0.38); drawer.add(dBack);
+  const felt = mesh(new THREE.BoxGeometry(0.84, 0.003, 0.36), std({ color: '#3d4a3a', roughness: 1 })); felt.position.set(0, -0.039, -0.196); drawer.add(felt);
+  drawer.position.set(0.75, DESK_Y - 0.13, 0.466);
+  deskGroup.add(drawer);
+  let drawerOpen = false, drawerPos = 0;
+  const drawerLight = new THREE.PointLight('#ffe2b8', 0, 0.8, 2);
+  drawerLight.position.set(0.8, DESK_Y - 0.06, 0.78); scene.add(drawerLight);
   // desk mat
-  const deskMatMesh = mesh(new THREE.BoxGeometry(1.05, 0.004, 0.5), std({ color: '#2f2e2c', roughness: 0.9 }), false, true);
-  deskMatMesh.position.set(0.05, DESK_Y + 0.002, 0.12); scene.add(deskMatMesh);
+  // the desk has two sides: a cream felt mat for hobbies (left), a dark leather mat for work (right)
+  const feltTex = noiseTexture([216, 205, 184], 22, 256); feltTex.repeat.set(3, 2);
+  const hobbyMat = mesh(new THREE.BoxGeometry(1.15, 0.003, 0.66), std({ map: feltTex, roughness: 1, color: '#e6dcc8' }), false, true);
+  hobbyMat.position.set(-0.68, DESK_Y + 0.0015, 0.04); scene.add(hobbyMat);
+  const deskMatMesh = mesh(new THREE.BoxGeometry(0.82, 0.004, 0.56), std({ color: '#2f2e2c', roughness: 0.9 }), false, true);
+  deskMatMesh.position.set(0.44, DESK_Y + 0.002, 0.12); scene.add(deskMatMesh);
 
   // ---------- moon lamp + lights ----------
   const metalDark = std({ color: '#151515', metalness: 0.6, roughness: 0.35 });
@@ -269,7 +302,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   weight.rotation.x = Math.PI / 2; weight.position.z = -0.04; armGroup.add(weight);
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.005, 10, 8), new THREE.MeshStandardMaterial({ color: '#3a1410', emissive: '#ff4b2b', emissiveIntensity: 0 }));
   led.position.set(-0.2, 0.085, 0.165); tt.add(led);
-  tt.position.set(-0.92, DESK_Y, -0.18);
+  tt.position.set(-0.66, DESK_Y, -0.16);
   tt.rotation.y = 0.12;
   scene.add(tt);
   const deckBtn = () => document.querySelector<HTMLButtonElement>('#record-player .deck');
@@ -291,10 +324,21 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   saucer.position.y = -0.004; cup.add(saucer);
   cup.position.set(1.12, DESK_Y + 0.008, 0.28);
   scene.add(cup);
-  const cupsKey = 'cups-' + new Date().toDateString();
+  const extraSpots = [[0.98, 0.4], [1.24, 0.4], [1.1, 0.44], [0.9, 0.3], [1.22, 0.2], [1.04, 0.2], [0.86, 0.42], [1.16, 0.34]];
+  let extraCups = 0;
   interactive(cup, {
-    label: () => `coffee · cup no. ${localStorage.getItem(cupsKey) || '1'} today · click for another`,
-    onClick: () => localStorage.setItem(cupsKey, String(Number(localStorage.getItem(cupsKey) || '1') + 1)),
+    label: () => (extraCups ? `${extraCups + 1} coffees on the desk · another?` : 'coffee · click for another'),
+    onClick: () => {
+      if (extraCups < extraSpots.length) {
+        const c2 = cup.clone(true);
+        const [x, z] = extraSpots[extraCups];
+        c2.position.set(x, cup.position.y, z); c2.rotation.y = rand(0, 6);
+        delete c2.userData.hit;
+        scene.add(c2);
+        extraCups++;
+      }
+      if (extraCups >= 3) toast('Although I LOVE coffee, this is getting out of hand. Are you getting the next one, though?', { href: data.calendly, text: 'book a coffee chat →', soon: 'coffee-chat booking link coming soon' });
+    },
   });
 
   // ---------- hidden panda figurine (behind the cup) ----------
@@ -307,7 +351,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     const eye = mesh(new THREE.SphereGeometry(0.005, 12, 8), black); eye.scale.set(1, 1.3, 0.6); eye.position.set(s * 0.007, 0.052, 0.014); panda.add(eye);
     const arm = mesh(new THREE.SphereGeometry(0.008, 12, 8), black); arm.position.set(s * 0.019, 0.025, 0.01); panda.add(arm);
   }
-  panda.position.set(-0.42, DESK_Y, -0.36); panda.rotation.y = 0.3;
+  panda.position.set(-1.24, DESK_Y, -0.42); panda.rotation.y = 0.6;
   scene.add(panda);
   interactive(panda, { label: '?', onClick: () => document.querySelector<HTMLElement>('[data-panda]')?.click() });
 
@@ -342,7 +386,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   halo.scale.set(0.12, 0.12, 1); halo.position.y = 0.1; candle.add(halo);
   const candleLight = new THREE.PointLight('#ffa24a', 0.45, 1.4, 2);
   candleLight.position.y = 0.13; candle.add(candleLight);
-  candle.position.set(-0.5, DESK_Y, -0.3);
+  candle.position.set(-0.3, DESK_Y, -0.33);
   scene.add(candle);
   let lightsDown = false;
   interactive(candle, {
@@ -443,19 +487,44 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   scene.add(papers);
   if (data.papers.length) interactive(papers, { label: `research papers I'm reading (${data.papers.length})`, onClick: () => go('/bookshelf') });
 
-  // ---------- film camera ----------
-  const cam = new THREE.Group();
-  const leather = std({ color: '#1b1b1b', roughness: 0.85 });
-  const chrome = std({ color: '#d8d8d8', metalness: 1, roughness: 0.22 });
-  const camBody = mesh(new THREE.BoxGeometry(0.135, 0.07, 0.035), leather); camBody.position.y = 0.035; cam.add(camBody);
-  const camTop = mesh(new THREE.BoxGeometry(0.135, 0.014, 0.036), chrome); camTop.position.y = 0.077; cam.add(camTop);
-  const lens = mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.04, 40), chrome); lens.rotation.x = Math.PI / 2; lens.position.set(0.012, 0.036, 0.035); cam.add(lens);
-  const glass = mesh(new THREE.CircleGeometry(0.018, 32), std({ color: '#0a1420', metalness: 0.9, roughness: 0.05 }), false, false);
-  glass.position.set(0.012, 0.036, 0.0556); cam.add(glass);
-  const dial = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.008, 20), chrome); dial.position.set(-0.04, 0.088, 0); cam.add(dial);
-  cam.position.set(-0.25, DESK_Y, -0.3); cam.rotation.y = 0.4;
-  scene.add(cam);
-  interactive(cam, { label: 'film photography', onClick: () => go('/odds-and-ends#film') });
+  // ---------- vinyl crate: the record that's playing at the front, my collection behind it ----------
+  const crate = new THREE.Group();
+  const crateWood = std({ map: woodTexture('#a0703f', 'rgba(40,18,6,1)'), roughness: 0.6, color: '#d1a06a' });
+  const CW = 0.36, CD = 0.33, CH = 0.2;
+  const cBottom = mesh(new THREE.BoxGeometry(CW, 0.012, CD), crateWood); cBottom.position.y = 0.006; crate.add(cBottom);
+  for (const sx of [-CW / 2, CW / 2]) { const sd = mesh(new THREE.BoxGeometry(0.014, CH, CD), crateWood); sd.position.set(sx, CH / 2, 0); crate.add(sd); }
+  for (const [sz, hh] of [[-CD / 2, CH], [CD / 2, CH * 0.55]] as [number, number][]) { const pn = mesh(new THREE.BoxGeometry(CW, hh, 0.014), crateWood); pn.position.set(0, hh / 2, sz); crate.add(pn); }
+  const sleeves: { title: string; artist: string; now?: boolean }[] = [];
+  if (data.record.title) sleeves.push({ title: data.record.title, artist: data.record.artist, now: true });
+  for (const v of data.vinyl) if (v.title !== data.record.title) sleeves.push(v);
+  const sleeveTex = (v: { title: string; artist: string; now?: boolean }, i: number) => canvasTexture(512, 512, (c, w) => {
+    const hues = ['#1d2433', '#c2411e', '#e9d8bf', '#2a4fb5', '#c8b6f0', '#111111', '#2f6d68'];
+    c.fillStyle = v.now ? '#f5ef4a' : hues[i % hues.length]; c.fillRect(0, 0, w, w);
+    c.fillStyle = v.now ? '#111' : (i % hues.length === 2 || i % hues.length === 4 ? '#111' : '#f4efe4');
+    c.font = '800 54px "Inter Tight", sans-serif'; const y = wrap(c, v.title, 36, 110, w - 72, 60);
+    c.font = '400 40px "Instrument Serif", serif'; c.fillText(v.artist, 36, y + 20);
+    if (v.now) { c.font = '500 26px "JetBrains Mono", monospace'; c.fillText('NOW SPINNING', 36, w - 40); }
+  });
+  const shown = sleeves.length ? sleeves : [];
+  shown.slice(0, 12).forEach((v, i) => {
+    const m = std({ map: sleeveTex(v, i), roughness: 0.7 });
+    const edge = std({ color: '#222', roughness: 0.8 });
+    const sl = mesh(new THREE.BoxGeometry(CW - 0.04, 0.31, 0.006), [edge, edge, edge, edge, m, edge]);
+    sl.position.set(0, 0.165, CD / 2 - 0.03 - i * 0.012); sl.rotation.x = -0.18 - i * 0.01;
+    crate.add(sl);
+  });
+  if (!data.vinyl.length) {
+    const cardTex = canvasTexture(512, 300, (c, w, h) => {
+      c.fillStyle = '#fbf9f2'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#1d2433'; c.textAlign = 'center'; c.font = '700 62px Caveat, cursive'; c.fillText('my vinyl collection', w / 2, 120);
+      c.fillStyle = '#7a7f86'; c.font = '400 48px Caveat, cursive'; c.fillText('(moving in soon)', w / 2, 200);
+    });
+    const card = mesh(new THREE.PlaneGeometry(0.14, 0.082), std({ map: cardTex, roughness: 0.8 }));
+    card.position.set(0.08, 0.135, CD / 2 + 0.009); card.rotation.z = -0.05; crate.add(card);
+  }
+  crate.position.set(-1.08, DESK_Y + 0.003, -0.24); crate.rotation.y = 0.18;
+  scene.add(crate);
+  interactive(crate, { label: () => (data.vinyl.length ? `my vinyl · ${data.vinyl.length} records` : 'my vinyl crate · collection moving in soon') });
 
   // ---------- laptop (opens Projects) ----------
   const laptop = new THREE.Group();
@@ -520,7 +589,10 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const fallen = mesh(shapes.p, pieceMat.b); fallen.rotation.z = Math.PI / 2; fallen.position.set(0.15, 0.009, 0.06); chess.add(fallen);
   chess.position.set(-0.72, DESK_Y, 0.22); chess.rotation.y = 0.2;
   scene.add(chess);
-  interactive(chess, { label: "chess · I'm learning (badly, for now)" });
+  interactive(chess, {
+    label: "chess · I'm learning (badly, for now)",
+    onClick: () => toast("So you want to play? (I'm trash though…)", { href: data.chess, text: 'challenge me on chess.com →', soon: 'chess.com link coming soon' }),
+  });
 
   // ---------- hello tent card ----------
   const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 'γεια σου', 'こんにちは', 'merhaba', 'здравей', 'hej'];
@@ -540,7 +612,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   front.position.set(0, 0.048, 0.016); front.rotation.x = -0.32; tent.add(front);
   const backCard = mesh(new THREE.PlaneGeometry(0.17, 0.1), std({ color: '#111', roughness: 0.7, side: THREE.DoubleSide }));
   backCard.position.set(0, 0.048, -0.016); backCard.rotation.x = 0.32; tent.add(backCard);
-  tent.position.set(-1.12, DESK_Y, -0.32); tent.rotation.y = 0.35;
+  tent.position.set(-0.16, DESK_Y, -0.36); tent.rotation.y = 0.1;
   scene.add(tent);
   interactive(tent, { label: 'say hello in another language', onClick: () => { hi = (hi + 1) % hellos.length; drawHello(); } });
 
@@ -715,7 +787,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     c.font = '400 40px "Instrument Serif", serif'; c.fillText(author.slice(0, 18), 330, 0);
     c.restore();
   });
-  const rowsTop = [SH.rows[3], SH.rows[2], SH.rows[4], SH.rows[1], SH.rows[0]]; // eye level first, then up and down
+  const rowsTop = [SH.rows[3], SH.rows[2], SH.rows[1], SH.rows[0]]; // eye level first, then down (the top shelf is for cameras)
   let row = 0, cursor = -SH.w / 2 + 0.03;
   const nextSlot = (width: number) => {
     if (cursor + width > SH.w / 2 - 0.03) { row++; cursor = -SH.w / 2 + 0.03; }
@@ -778,9 +850,16 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   // a soft warm light so the spines can be read
   const shelfLight = new THREE.PointLight('#ffcf9a', 0.9, 1.6, 2);
   shelfLight.position.set(0.15, 1.45, 0.4); shelfUnit.add(shelfLight);
-  // a small moon on the top of the shelf (more moon later)
-  const miniMoon = mesh(new THREE.SphereGeometry(0.045, 40, 30), std({ map: moonTex, roughness: 0.9, emissive: '#3a3226', emissiveIntensity: 0.2 }));
-  miniMoon.position.set(0.18, SH.h + 0.06, 0); shelfUnit.add(miniMoon);
+  // top shelf: my camera collection
+  if (!data.cameras.length) {
+    const camCardTex = canvasTexture(600, 360, (c, w) => {
+      c.fillStyle = '#fbf9f2'; c.fillRect(0, 0, w, 360);
+      c.fillStyle = '#1d2433'; c.textAlign = 'center'; c.font = '700 66px Caveat, cursive'; c.fillText('my camera collection', w / 2, 150);
+      c.fillStyle = '#7a7f86'; c.font = '400 50px Caveat, cursive'; c.fillText('(unpacking soon)', w / 2, 240);
+    });
+    const camCard = mesh(new THREE.PlaneGeometry(0.17, 0.1), std({ map: camCardTex, roughness: 0.8 }));
+    camCard.position.set(0, SH.rows[4] + 0.06, -0.02); camCard.rotation.x = -0.15; shelfUnit.add(camCard);
+  }
   interactive(shelfUnit, {
     label: `my finished shelf · ${data.finished.length ? data.finished.length + ' so far · click to read the spines' : 'empty for now'}`,
     focus: { pos: new THREE.Vector3(SH.x + 0.12, 1.3, 0.75), target: new THREE.Vector3(SH.x, 1.22, WALL_Z + 0.1) },
@@ -953,32 +1032,26 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     cup.add(coffeeTop);
   }).catch(() => null);
 
-  load('Camera_01').then((m) => {
-    clear(cam);
-    const b = new THREE.Box3().setFromObject(m);
-    m.position.y = -b.min.y;
-    cam.add(m);
-  }).catch(() => null);
-
-  // glasses (dioptric, never worn) with a note
+  // glasses: in the right-hand drawer, which visitors can open
   const glasses = new THREE.Group();
-  const noteTex = canvasTexture(600, 600, (c, w, h) => {
-    c.fillStyle = '#f7e15a'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#1d2433'; c.font = '700 74px Caveat, cursive';
-    wrap(c, "can't see very well.", 44, 150, w - 80, 80);
-    c.font = '700 74px Caveat, cursive'; c.fillStyle = '#c8321e'; c.fillText('never wear these.', 44, 400);
-    c.fillStyle = '#1d2433'; c.font = '400 54px Caveat, cursive'; c.fillText(':)', w - 110, h - 60);
-  });
-  const glassesNote = mesh(new THREE.PlaneGeometry(0.075, 0.075), std({ map: noteTex, roughness: 0.85 }), false, true);
-  glassesNote.rotation.x = -Math.PI / 2; glassesNote.rotation.z = 0.2; glassesNote.position.set(0.0, 0.0015, 0.0);
-  glasses.add(glassesNote);
-  glasses.position.set(-0.02, DESK_Y + 0.0045, 0.3);
-  scene.add(glasses);
-  interactive(glasses, { label: "my glasses. I can't see very well. I never wear them." });
+  glasses.position.set(0.04, -0.036, -0.07);
+  drawer.add(glasses);
   load('round_spectacles').then((m) => {
     const b = new THREE.Box3().setFromObject(m);
-    m.position.set(0.03, 0.002 - b.min.y, -0.035); m.rotation.y = 0.5; glasses.add(m);
+    m.position.set(0, -b.min.y, 0); m.rotation.y = 0.35; glasses.add(m);
   }).catch(() => null);
+  // the frames are thin, so give them a generous invisible hover area
+  const glassesHitbox = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.05, 0.16), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  glassesHitbox.position.set(0, 0.02, -0.02); glasses.add(glassesHitbox);
+  interactive(glasses, { label: "yeah, you found them. I reallyyy need to wear them but religiously refuse to do so, so you'll always see me squinting. sorryyy" });
+  interactive(drawer, {
+    label: () => (drawerOpen ? 'close the drawer' : 'a drawer · open it?'),
+    onClick: () => {
+      drawerOpen = !drawerOpen;
+      if (drawerOpen) flyTo(new THREE.Vector3(0.74, 1.3, 1.18), new THREE.Vector3(0.8, DESK_Y - 0.17, 0.68), true);
+      else unfocus();
+    },
+  });
 
   // ---------- interaction ----------
   const ray = new THREE.Raycaster();
@@ -1008,25 +1081,35 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const found = ray.intersectObjects(hits, true)[0];
+    // test everything, so a desk top or wall hides what's behind it (like glasses in a closed drawer)
+    const found = ray.intersectObjects(scene.children, true).find((h) => (h.object as THREE.Mesh).isMesh && h.object.visible);
     return found ? hitOf(found.object) : null;
   }
   renderer.domElement.addEventListener('pointermove', (e) => {
-    const h = focused ? null : pick(e);
+    const h = pick(e);
     if (h !== hovered) { if (hovered) glow(hovered, false); hovered = h; if (h) glow(h, true); }
     renderer.domElement.style.cursor = hovered && ((hovered.userData.hit as Hit).onClick || (hovered.userData.hit as Hit).focus) ? 'pointer' : focused ? 'zoom-out' : 'grab';
     if (hovered) {
       tip.textContent = labelOf(hovered); tip.hidden = false;
       const r = root.getBoundingClientRect();
-      tip.style.left = `${e.clientX - r.left + 14}px`; tip.style.top = `${e.clientY - r.top + 14}px`;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const lx = e.clientX - r.left + 14 + tw > r.width - 8 ? e.clientX - r.left - tw - 14 : e.clientX - r.left + 14;
+      const ly = e.clientY - r.top + 14 + th > r.height - 8 ? e.clientY - r.top - th - 14 : e.clientY - r.top + 14;
+      tip.style.left = `${Math.max(8, lx)}px`; tip.style.top = `${Math.max(8, ly)}px`;
     } else tip.hidden = true;
   });
   renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; if (hovered) glow(hovered, false); hovered = null; });
   renderer.domElement.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return; // that was a drag
-    if (focused) { unfocus(); return; }
     const h = pick(e);
+    if (focused) {
+      // in a close-up: things with their own action still work, anything else takes you back
+      const fh = h ? (h.userData.hit as Hit) : null;
+      if (fh?.onClick && !fh.focus) { fh.onClick(); if (hovered) tip.textContent = labelOf(hovered); }
+      else if (!fh || fh.focus) unfocus();
+      return;
+    }
     if (!h) return;
     const hit = h.userData.hit as Hit;
     if (hit.focus) { flyTo(hit.focus.pos, hit.focus.target, true); if (hit.focus.link) { goHref = hit.focus.link.href; goBtn.textContent = hit.focus.link.text; goBtn.hidden = false; } }
@@ -1039,14 +1122,13 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   function flyTo(pos: THREE.Vector3, target: THREE.Vector3, focus: boolean) {
     fly = { from: camera.position.clone(), to: pos.clone(), tFrom: controls.target.clone(), tTo: target.clone(), t: 0 };
     focused = focus;
-    if (focus) lamp.visible = false; // the lamp's head would sit between you and the board
     controls.enabled = false;
     back.hidden = !focus;
     if (!focus) goBtn.hidden = true;
     tip.hidden = true;
     if (hovered) { glow(hovered, false); hovered = null; }
   }
-  function unfocus() { flyTo(HOME_POS, HOME_TARGET, false); }
+  function unfocus() { drawerOpen = false; flyTo(HOME_POS, HOME_TARGET, false); }
   back.addEventListener('click', unfocus);
   goBtn.addEventListener('click', () => go(goHref));
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && focused) unfocus(); };
@@ -1076,6 +1158,9 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     if (!visible || document.hidden) return;
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     const playing = document.documentElement.classList.contains('record-playing');
+    drawerPos += ((drawerOpen ? 0.27 : 0) - drawerPos) * Math.min(1, dt * 6);
+    drawer.position.z = 0.466 + drawerPos;
+    drawerLight.intensity = (drawerPos / 0.27) * 0.9;
     if (playing && !reduced) record.rotation.y -= dt * 3.5;
     if (!reduced) bulb.rotation.y += dt * 0.05;
     armAngle += ((playing ? -0.36 : 0.18) - armAngle) * Math.min(1, dt * 2.2);
@@ -1095,7 +1180,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       camera.position.lerpVectors(fly.from, fly.to, k);
       controls.target.lerpVectors(fly.tFrom, fly.tTo, k);
       camera.lookAt(controls.target);
-      if (fly.t >= 1) { fly = null; if (!focused) { controls.enabled = true; lamp.visible = true; } }
+      if (fly.t >= 1) { fly = null; if (!focused) controls.enabled = true; }
     } else if (!focused) controls.update();
     renderer.render(scene, camera);
   };

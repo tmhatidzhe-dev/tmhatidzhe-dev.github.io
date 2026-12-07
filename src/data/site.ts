@@ -10,6 +10,8 @@ export const me = {
   location: '',
   email: '', // leave empty to show "contact details coming soon"
   links: [] as { label: string; href: string }[], // e.g. { label: 'LinkedIn', href: 'https://...' }
+  calendly: '', // your Calendly link for coffee chats, e.g. 'https://calendly.com/you/coffee'
+  chess: '', // your chess.com username, e.g. 'hati_panda'
 };
 
 // ---------- Desk homepage + record-crate About ----------
@@ -35,6 +37,12 @@ export const profile = {
 // ---------- Recent favourite coffee places (the receipt next to the cup) ----------
 // e.g. { name: 'Café name', city: 'Sofia', note: 'flat white' }
 export const coffeeSpots: { name: string; city?: string; note?: string; link?: string }[] = [];
+
+// ---------- Collections shown in the 3D room ----------
+// Cameras sit on the top shelf of the bookshelf. e.g. { name: 'Pentax K1000', year: '1976' }
+export const cameras: { name: string; year?: string; note?: string }[] = [];
+// Records in the vinyl crate on the desk. e.g. { title: 'Kind of Blue', artist: 'Miles Davis' }
+export const vinyl: { title: string; artist: string }[] = [];
 
 // ---------- The record on the turntable ----------
 // Change this whenever you like. Use ONE source:
