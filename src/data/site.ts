@@ -150,6 +150,7 @@ export const shelf: ShelfItem[] = [
   { type: 'book', title: 'Femonomics', author: 'Corinne Low', year: '2025', topics: ['economics'], status: 'read', cover: olCoverIsbn('9781399737609'), link: olWork('OL42415307W') },
   { type: 'book', title: 'Empire of AI', author: 'Karen Hao', year: '2025', topics: ['ai'], status: 'reading', cover: olCover(15092439), link: olWork('OL42453624W') },
   { type: 'paper', title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', author: 'Emily M. Bender, Timnit Gebru, Angelina McMillan-Major, Margaret Mitchell', year: '2021', topics: ['ai'], status: 'reading', link: 'https://dl.acm.org/doi/10.1145/3442188.3445922' },
+  { type: 'paper', title: 'Preparing for the Intelligence Explosion', author: 'William MacAskill, Fin Moorhouse', year: '2025', topics: ['ai safety'], status: 'reading', link: 'https://www.forethought.org/research/preparing-for-the-intelligence-explosion' },
   { type: 'paper', title: 'Attention Is All You Need', author: 'Ashish Vaswani et al.', year: '2017', topics: ['ai'], status: 'reading', link: 'https://arxiv.org/abs/1706.03762' },
 ];
 export const shelfTopics = [...new Set(shelf.flatMap((s) => s.topics))];
