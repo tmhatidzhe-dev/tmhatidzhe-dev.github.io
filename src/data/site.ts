@@ -36,7 +36,10 @@ export const profile = {
 
 // ---------- Recent favourite coffee places (the receipt next to the cup) ----------
 // e.g. { name: 'Café name', city: 'Sofia', note: 'flat white' }
-export const coffeeSpots: { name: string; city?: string; note?: string; link?: string }[] = [];
+export const coffeeSpots: { name: string; city?: string; note?: string; link?: string }[] = [
+  { name: 'Downstairs at Dillons' },
+  { name: 'Chief Coffee', city: 'Chiswick' },
+];
 
 // ---------- Collections shown in the 3D room ----------
 // Cameras sit on the top shelf of the bookshelf. e.g. { name: 'Pentax K1000', year: '1976' }
