@@ -14,10 +14,10 @@ export type RoomData = {
   coffeeSpots: { name: string; city?: string; note?: string }[];
   experiments: { month: string; title: string; status: string }[];
   record: { title: string; artist: string };
-  casualBooks: { title: string; author: string; cover?: string }[];
-  nonfiction: { title: string; author: string; cover?: string }[];
-  papers: { title: string; author: string; year: string }[];
-  finished: { href: string; title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
+  casualBooks: { slug: string; title: string; author: string; cover?: string }[];
+  nonfiction: { slug: string; title: string; author: string; cover?: string }[];
+  papers: { slug: string; title: string; author: string; year: string }[];
+  finished: { slug: string; title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
   hasEmail: boolean;
   calendly: string;
   chess: string;
@@ -475,7 +475,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   });
   const spineColours = ['#e9e2d0', '#2f4a3a', '#7a2e22', '#22313f', '#c9b48a', '#5a2d4f'];
   // a stack of books lying flat, top cover facing up, spines facing the room
-  const bookStack = (books: { title: string; author: string; cover?: string }[], x: number, z: number, rot: number) => {
+  const bookStack = (books: { slug: string; title: string; author: string; cover?: string }[], x: number, z: number, rot: number, what: string) => {
     const g = new THREE.Group();
     let y = 0;
     books.forEach((bk, i) => {
@@ -490,14 +490,15 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       b.position.set(rand(-0.008, 0.008), y + t / 2, rand(-0.006, 0.006));
       b.rotation.y = rand(-0.08, 0.08);
       g.add(b);
+      interactive(b, { label: `${bk.title} — ${bk.author} · ${what}`, onClick: () => openBook(bk.slug) });
       y += t;
     });
     g.position.set(x, DESK_Y, z); g.rotation.y = rot;
     scene.add(g);
     return g;
   };
-  if (data.casualBooks.length) interactive(bookStack(data.casualBooks, -1.08, 0.24, 0.12), { label: 'reading for fun · odds & ends', onClick: () => go('/odds-and-ends') });
-  if (data.nonfiction.length) interactive(bookStack(data.nonfiction, 0.62, 0.27, -0.1), { label: 'non-fiction I\'m reading · bookshelf', onClick: () => go('/bookshelf') });
+  if (data.casualBooks.length) bookStack(data.casualBooks, -1.08, 0.24, 0.12, 'reading for fun');
+  if (data.nonfiction.length) bookStack(data.nonfiction, 0.62, 0.27, -0.1, 'reading now');
 
   // research papers: a few printed sheets with a real title page, clipped
   const paperTex = (pp: { title: string; author: string; year: string }) => canvasTexture(840, 1188, (c, w, h) => {
@@ -522,14 +523,14 @@ export function initRoom(root: HTMLElement, data: RoomData) {
     stack.position.set(i * 0.07, 0.002 + i * 0.0045, i * 0.03);
     stack.rotation.y = [0.18, -0.12, 0.3][i % 3];
     papers.add(stack);
+    interactive(stack, { label: `${pp.title.length > 60 ? pp.title.slice(0, 58) + '…' : pp.title} · paper I'm reading`, onClick: () => openBook(pp.slug) });
     const clip = mesh(new THREE.BoxGeometry(0.03, 0.006, 0.014), std({ color: '#151515', metalness: 0.5, roughness: 0.3 }));
     clip.position.set(i * 0.07 - 0.06, 0.006 + i * 0.0045, i * 0.03 - 0.14); clip.rotation.y = stack.rotation.y;
     papers.add(clip);
   });
   papers.position.set(0.18, DESK_Y + 0.004, 0.27);
   scene.add(papers);
-  if (data.papers.length) interactive(papers, { label: `research papers I'm reading (${data.papers.length})`, onClick: () => go('/bookshelf') });
-
+  
   // ---------- vinyl crate: the record that's playing at the front, my collection behind it ----------
   const crate = new THREE.Group();
   const crateWood = std({ map: woodTexture('#a0703f', 'rgba(40,18,6,1)'), roughness: 0.6, color: '#d1a06a' });
@@ -857,7 +858,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       b.position.set(slot.x, slot.y + hgt / 2, -0.03);
     }
     shelfUnit.add(b);
-    interactive(b, { label: `${bk.title} — ${bk.author}${stars(bk.rating)}${bk.favourite ? ' · a favourite' : ''}`, onClick: () => go(bk.href) });
+    interactive(b, { label: `${bk.title} — ${bk.author}${stars(bk.rating)}${bk.favourite ? ' · a favourite' : ''}`, onClick: () => openBook(bk.slug) });
   });
   if (finishedPapers.length) {
     // a magazine file of finished papers
@@ -873,7 +874,7 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       const file = mesh(new THREE.BoxGeometry(0.08, 0.27, 0.22), [side, side, side, side, std({ map: fileTex, roughness: 0.7 }), side]);
       file.position.set(slot.x, slot.y + 0.135, -0.03);
       shelfUnit.add(file);
-      interactive(file, { label: `finished papers: ${finishedPapers.map((p) => p.title).join(' · ').slice(0, 90)}`, onClick: () => go('/bookshelf') });
+      interactive(file, { label: `finished papers: ${finishedPapers.map((p) => p.title).join(' · ').slice(0, 90)}`, onClick: () => openBook(finishedPapers[finishedPapers.length - 1].slug) });
     }
   }
   // bookends after the last item, or an "empty" card
@@ -1237,6 +1238,8 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && focused) unfocus(); };
   window.addEventListener('keydown', onKey);
 
+  // books and papers open their pop-up right here (BookPopup listens), so visitors stay in the room
+  function openBook(slug: string) { window.dispatchEvent(new CustomEvent('book:open', { detail: slug })); }
   function go(href: string) {
     const a = document.createElement('a'); a.href = href; document.body.appendChild(a); a.click(); a.remove();
   }

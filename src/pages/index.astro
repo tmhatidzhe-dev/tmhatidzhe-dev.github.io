@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Sudoku from '../components/Sudoku.astro';
 import Room3D from '../components/Room3D.astro';
+import BookPopup from '../components/BookPopup.astro';
 import { me, profile, shelf, odds, experiments, nowPlaying, coffeeSpots, record } from '../data/site';
 
 const covers = [
@@ -26,6 +27,7 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
   <button slot="header-extra" class="tidy-btn" aria-pressed="false">tidy up my desk</button>
 
   <Room3D />
+  <BookPopup />
 
   <div class="flat-desk">
   <!-- THE WALL: whiteboard (left) and pinboard (right) -->

@@ -186,7 +186,7 @@ export const odds = {
     { title: 'Letters to Milena', author: 'Franz Kafka', status: 'reading', cover: olCover(15271406), link: olWork('OL26751518W') },
     { title: 'On the Shortness of Life', author: 'Seneca', status: 'reading', cover: olCover(9199824), link: olWork('OL20557860W') },
     { title: 'Girls That Invest', author: 'Simran Kaur', status: 'read', cover: olCoverIsbn('9781119893783'), link: 'https://openlibrary.org/isbn/9781119893783' },
-  ] as { title: string; author: string; status: 'reading' | 'read' | 'tbr'; note?: string; notes?: string[]; rating?: number; cover?: string; link?: string }[],
+  ] as { title: string; author: string; status: 'reading' | 'read' | 'tbr'; note?: string; notes?: string[]; readNext?: { title: string; author?: string; link?: string }[]; research?: string[]; rating?: number; cover?: string; link?: string }[],
   film: {
     intro: 'I shoot on film.',
     photos: [] as { src: string; caption?: string; film?: string; camera?: string }[],
