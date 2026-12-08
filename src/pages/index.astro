@@ -4,11 +4,11 @@ import Base from '../layouts/Base.astro';
 import Sudoku from '../components/Sudoku.astro';
 import Room3D from '../components/Room3D.astro';
 import BookPopup from '../components/BookPopup.astro';
-import { me, profile, shelf, odds, experiments, nowPlaying, coffeeSpots, record } from '../data/site';
+import { me, profile, shelf, odds, experiments, nowPlaying, coffeeSpots, record, slugify } from '../data/site';
 
 const covers = [
-  ...shelf.filter((s) => s.status === 'reading' && s.cover).map((s) => ({ src: s.cover!, title: s.title })),
-  ...odds.books.filter((b) => b.status === 'reading' && b.cover).map((b) => ({ src: b.cover!, title: b.title })),
+  ...shelf.filter((s) => s.status === 'reading' && s.cover).map((s) => ({ src: s.cover!, title: s.title, slug: slugify(s.title) })),
+  ...odds.books.filter((b) => b.status === 'reading' && b.cover).map((b) => ({ src: b.cover!, title: b.title, slug: slugify(b.title) })),
 ].slice(0, 3);
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const board = months.map((m) => ({ m, e: experiments.find((x) => x.month === m) }));
@@ -166,10 +166,10 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
         </div>
 
         {covers.length > 0 && (
-          <a class="obj books" style="left:19%;top:52%" href="/bookshelf" data-drag>
-            {covers.map((c, i) => <img src={c.src} alt={c.title} style={`--r:${[-8, 3, 10][i]}deg`} />)}
-            <span class="cap mono">reading now →</span>
-          </a>
+          <div class="obj books" style="left:19%;top:52%" data-drag>
+            {covers.map((c, i) => <button class="bk" data-book={c.slug} style={`--r:${[-8, 3, 10][i]}deg`} aria-label={`${c.title}: my notes`}><img src={c.src} alt="" /></button>)}
+            <a class="cap mono" href="/bookshelf">reading now · my bookshelf →</a>
+          </div>
         )}
 
         <nav class="obj folders" style="left:47%;top:72%" data-drag aria-label="Sections">
@@ -424,9 +424,10 @@ const hellos = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'cześć', 
 
 
   .books { display: block; width: 260px; height: 220px; }
-  .books img { position: absolute; width: 110px; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px 5px 5px 2px; transform: rotate(var(--r)); box-shadow: 0 12px 20px -10px #0008; transition: transform .3s; }
-  .books img:nth-child(1) { left: 0; top: 10px; } .books img:nth-child(2) { left: 70px; top: 0; } .books img:nth-child(3) { left: 140px; top: 14px; }
-  .books:hover img { transform: rotate(0) translateY(-6px); }
+  .books .bk { position: absolute; width: 110px; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(var(--r)); transition: transform .3s; }
+  .books .bk img { display: block; width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px 5px 5px 2px; box-shadow: 0 12px 20px -10px #0008; }
+  .books .bk:hover, .books .bk:focus-visible { transform: rotate(var(--r)) translateY(-8px); z-index: 2; }
+  .books .bk:nth-child(1) { left: 0; top: 10px; } .books .bk:nth-child(2) { left: 70px; top: 0; } .books .bk:nth-child(3) { left: 140px; top: 14px; }
   .books .cap { position: absolute; bottom: -24px; left: 0; right: 0; }
 
   .polaroid { display: block; background: #fbfaf6; color: #111; padding: 10px 10px 4px; width: 170px; box-shadow: 0 14px 22px -12px #0008; text-align: center; }
