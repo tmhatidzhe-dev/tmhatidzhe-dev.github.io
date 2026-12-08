@@ -20,6 +20,7 @@ export type RoomData = {
   finished: { slug: string; title: string; author: string; cover?: string; favourite: boolean; rating?: number; kind: string }[];
   hasEmail: boolean;
   calendly: string;
+  payItForward: { link: string; count: number };
   chess: string;
   cameras: { name: string; year?: string; note?: string }[];
   vinyl: { title: string; artist: string }[];
@@ -101,8 +102,10 @@ export function initRoom(root: HTMLElement, data: RoomData) {
   const canvasHost = root.querySelector<HTMLElement>('[data-room-canvas]')!;
   const tip = root.querySelector<HTMLElement>('[data-room-tip]')!;
   const toastEl = root.querySelector<HTMLElement>('[data-room-toast]')!;
-  const toast = (text: string, link?: { href: string; text: string; soon: string }) => {
+  const toast = (text: string, link?: { href: string; text: string; soon: string }, more?: { href: string; text: string }) => {
     toastEl.querySelector('[data-toast-text]')!.textContent = text;
+    const m = toastEl.querySelector<HTMLAnchorElement>('[data-toast-more]')!;
+    m.hidden = !more; if (more) { m.href = more.href; m.textContent = more.text; }
     const a = toastEl.querySelector<HTMLAnchorElement>('[data-toast-link]')!, soon = toastEl.querySelector<HTMLElement>('[data-toast-soon]')!;
     a.hidden = !link?.href; soon.hidden = !link || !!link.href;
     if (link?.href) { a.href = link.href; a.textContent = link.text; } else if (link) soon.textContent = link.soon;
@@ -382,6 +385,42 @@ export function initRoom(root: HTMLElement, data: RoomData) {
       }
       if (extraCups >= 3) toast('Although I LOVE coffee, this is getting out of hand. Are you getting the next one, though?', { href: data.calendly, text: 'book a coffee chat →', soon: 'coffee-chat booking link coming soon' });
     },
+  });
+
+  // ---------- pay-it-forward jar (caffè sospeso), next to the coffee ----------
+  const pifJar = new THREE.Group();
+  const pifGlass = new THREE.MeshPhysicalMaterial({ color: '#e8f0ee', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide });
+  const pifBody = mesh(new THREE.CylinderGeometry(0.042, 0.04, 0.11, 40, 1, true), pifGlass, false, false);
+  pifBody.position.y = 0.055; pifJar.add(pifBody);
+  const pifBase = mesh(new THREE.CircleGeometry(0.04, 40), pifGlass, false, false); pifBase.rotation.x = -Math.PI / 2; pifBase.position.y = 0.002; pifJar.add(pifBase);
+  const pifRim = mesh(new THREE.TorusGeometry(0.042, 0.003, 8, 40), pifGlass, false, false); pifRim.rotation.x = Math.PI / 2; pifRim.position.y = 0.11; pifJar.add(pifRim);
+  // a few coins and a pifNote note inside
+  const pifCoinMat = std({ color: '#c9a24a', metalness: 0.9, roughness: 0.3 });
+  for (let k = 0; k < 7; k++) {
+    const pifCoin = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.002, 20), pifCoinMat);
+    pifCoin.position.set(rand(-0.022, 0.022), 0.004 + k * 0.0025, rand(-0.022, 0.022)); pifCoin.rotation.set(rand(-0.4, 0.4), 0, rand(-0.4, 0.4));
+    pifJar.add(pifCoin);
+  }
+  const pifNote = mesh(new THREE.BoxGeometry(0.03, 0.002, 0.02), std({ color: '#f5ef4a', roughness: 0.8 }));
+  pifNote.position.set(0.006, 0.024, -0.006); pifNote.rotation.set(0.5, 0.4, 0.2); pifJar.add(pifNote);
+  // kraft label on the front
+  const pifLabelTex = canvasTexture(512, 256, (c, w, h) => {
+    c.fillStyle = '#c8a77a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#2a1d12'; c.textAlign = 'center';
+    c.font = '700 64px Caveat, cursive'; c.fillText('pay it forward', w / 2, 112);
+    c.font = '400 30px "JetBrains Mono", monospace'; c.fillText('caffè sospeso', w / 2, 180);
+  });
+  const pifLabel = mesh(new THREE.CylinderGeometry(0.0425, 0.0425, 0.05, 40, 1, true, -Math.PI * 0.35, Math.PI * 0.7), std({ map: pifLabelTex, roughness: 0.9, side: THREE.DoubleSide }), false, false);
+  pifLabel.position.y = 0.055; pifJar.add(pifLabel);
+  pifJar.position.set(0.9, DESK_Y, 0.04); pifJar.rotation.y = -0.25;
+  scene.add(pifJar);
+  interactive(pifJar, {
+    label: 'pay it forward · a coffee for a stranger',
+    onClick: () => toast(
+      "Whenever I'm sad, I try to brighten someone else's day by paying for their coffee. Want to join in? Chip in and leave a message, I'll pass it on at the café and post the proof.",
+      { href: data.payItForward.link, text: 'pay a coffee forward →', soon: 'the link to chip in is coming soon' },
+      { href: '/odds-and-ends#pay-it-forward', text: data.payItForward.count ? `see the proof (${data.payItForward.count}) →` : 'how it works →' },
+    ),
   });
 
   // ---------- hidden panda figurine (behind the cup) ----------

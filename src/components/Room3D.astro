@@ -1,7 +1,7 @@
 ---
 // The real-time 3D room for laptops and desktops. Phones, old browsers and
 // "reduce motion" users keep the flat desk (it stays in the page either way).
-import { me, profile, coffeeSpots, experiments, record, shelf, odds, cameras, vinyl, slugify } from '../data/site';
+import { me, profile, coffeeSpots, experiments, record, shelf, odds, cameras, vinyl, slugify, payItForward } from '../data/site';
 // What's on the desk right now comes straight from the reading lists in src/data/site.ts.
 const casualBooks = odds.books.filter((b) => b.status === 'reading').map((b) => ({ slug: slugify(b.title), title: b.title, author: b.author, cover: b.cover }));
 const nonfiction = shelf.filter((s) => s.status === 'reading' && s.type === 'book').map((s) => ({ slug: slugify(s.title), title: s.title, author: s.author, cover: s.cover }));
@@ -25,6 +25,7 @@ const data = {
   finished,
   hasEmail: !!me.email,
   calendly: me.calendly,
+  payItForward: { link: payItForward.link, count: payItForward.proof.length },
   chess: me.chess ? (me.chess.startsWith('http') ? me.chess : `https://www.chess.com/member/${me.chess}`) : '',
   cameras,
   vinyl,
@@ -39,6 +40,7 @@ const data = {
     <button class="t-close" data-toast-close aria-label="Close">×</button>
     <p data-toast-text></p>
     <a data-toast-link target="_blank" rel="noopener" hidden></a>
+    <a class="t-more" data-toast-more hidden></a>
     <span class="t-soon" data-toast-soon hidden></span>
   </div>
   <p class="room-hint">drag to look around · hover things · click to use them</p>
@@ -91,6 +93,7 @@ const data = {
   .room-toast p { margin: 0 24px 12px 0; font-size: 17px; line-height: 1.35; }
   .room-toast a { display: inline-block; background: #f5ef4a; color: #111; font: 600 13px 'JetBrains Mono', monospace; padding: 8px 12px; text-decoration: none; box-shadow: 3px 3px 0 #111; }
   .room-toast [hidden] { display: none !important; }
+  .room-toast .t-more { background: none; box-shadow: none; color: #b5391a; padding: 8px 0 8px 12px; }
   .room-toast .t-soon { font: 400 12px 'JetBrains Mono', monospace; color: #6d675c; }
   .room-toast .t-close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #6d675c; }
   .room-hint { position: absolute; z-index: 2; right: 18px; bottom: 14px; margin: 0; font: 400 11px 'JetBrains Mono', monospace; color: rgba(255, 240, 220, .6); }

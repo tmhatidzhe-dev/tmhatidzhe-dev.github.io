@@ -38,8 +38,18 @@ export const profile = {
 // e.g. { name: 'Café name', city: 'Sofia', note: 'flat white' }
 export const coffeeSpots: { name: string; city?: string; note?: string; link?: string }[] = [
   { name: 'Downstairs at Dillons' },
-  { name: 'Chief Coffee', city: 'Chiswick' },
+  { name: 'Chief Coffee' },
 ];
+
+// ---------- Pay it forward (caffè sospeso) ----------
+// link: the page where people chip in for a coffee and leave a message (e.g. a Ko-fi or Buy Me a Coffee page).
+// proof: photos of the coffees you paid forward. Put the images in public/pay-it-forward/ and list them here, e.g.
+//   { src: '/pay-it-forward/01.jpg', date: 'Jan 2027', caption: 'Flat white for whoever came in next', from: 'Sam' }
+// Tip: post proof a few days later and leave out where it was, so nobody can work out where you'll be.
+export const payItForward = {
+  link: '',
+  proof: [] as { src: string; date?: string; caption?: string; from?: string }[],
+};
 
 // ---------- Collections shown in the 3D room ----------
 // Cameras sit on the top shelf of the bookshelf. e.g. { name: 'Pentax K1000', year: '1976' }
