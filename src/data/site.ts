@@ -10,7 +10,7 @@ export const me = {
   location: '',
   email: '', // leave empty to show "contact details coming soon"
   links: [] as { label: string; href: string }[], // e.g. { label: 'LinkedIn', href: 'https://...' }
-  calendly: '', // your Calendly link for coffee chats, e.g. 'https://calendly.com/you/coffee'
+  calendly: 'https://calendly.com/tmhatidzhe/30min', // your Calendly link for coffee chats, e.g. 'https://calendly.com/you/coffee'
   chess: '', // your chess.com username, e.g. 'hati_panda'
 };
 
